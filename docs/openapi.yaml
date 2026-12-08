@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: SIGE API
+  title: Kernel Aula API
   version: 1.0.0-fase1
   description: |
-    API REST del Sistema Integral de Gestión Educativa. Autenticación por cookie de sesión
+    API REST de Kernel Aula, sistema integral de gestión educativa. Autenticación por cookie de sesión
     (SPA, con CSRF de Sanctum) o token Bearer (clientes móviles). Ver docs/03_API_V1.md.
 servers:
   - url: /api/v1
@@ -316,7 +316,7 @@ paths:
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, description: Token Sanctum emitido por /auth/login con device_name }
-    sessionCookie: { type: apiKey, in: cookie, name: sige-session, description: 'Cookie de sesión de la SPA; requiere cabecera X-XSRF-TOKEN' }
+    sessionCookie: { type: apiKey, in: cookie, name: kernel-aula-session, description: 'Cookie de sesión de la SPA; requiere cabecera X-XSRF-TOKEN' }
   parameters:
     Page: { name: page, in: query, schema: { type: integer, minimum: 1 } }
     PerPage: { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 15 } }

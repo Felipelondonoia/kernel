@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Metadatos de SIGE sobre las tablas de Spatie Permission:
+ * Metadatos de Kernel Aula sobre las tablas de Spatie Permission:
  * - roles: nombre visible, descripción, rol de sistema (no editable por no-superadmin) y estado.
  * - permissions: módulo y acción para construir la matriz de permisos en la interfaz.
  */

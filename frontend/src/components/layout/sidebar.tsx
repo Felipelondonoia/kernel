@@ -18,7 +18,7 @@ export function SidebarNav({ collapsed = false, onNavigate }: { collapsed?: bool
         </div>
         {!collapsed && (
           <div className="min-w-0">
-            <p className="text-sm leading-tight font-semibold">SIGE</p>
+            <p className="text-sm leading-tight font-semibold">Kernel Aula</p>
             <p className="text-muted-foreground truncate text-xs">{user?.institution?.name ?? 'Administración del sistema'}</p>
           </div>
         )}

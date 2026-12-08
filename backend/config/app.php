@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'SIGE'),
+    'name' => env('APP_NAME', 'Kernel Aula'),
 
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
 

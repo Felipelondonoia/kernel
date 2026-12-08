@@ -1,4 +1,4 @@
-# SIGE — Sistema Integral de Gestión Educativa
+# Kernel Aula — Sistema Integral de Gestión Educativa
 ## Análisis técnico y funcional (Entregable previo a la construcción)
 
 > Versión 1.0 · Fase 1 · Documento vivo: se actualiza al cerrar cada fase.

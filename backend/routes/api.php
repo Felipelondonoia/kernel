@@ -18,7 +18,7 @@ use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| API REST v1 de SIGE. Consumida por la SPA web (cookie + CSRF) y por la app móvil (Bearer).
+| API REST v1 de Kernel Aula. Consumida por la SPA web (cookie + CSRF) y por la app móvil (Bearer).
 | Toda ruta protegida pasa por: auth:sanctum → usuario activo → Policy/permiso en el controlador.
 */
 Route::prefix('v1')->name('api.v1.')->group(function () {

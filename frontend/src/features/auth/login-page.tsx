@@ -40,8 +40,8 @@ export function LoginPage() {
           <div className="bg-primary text-primary-foreground mx-auto mb-2 flex size-12 items-center justify-center rounded-xl">
             <GraduationCap className="size-7" aria-hidden />
           </div>
-          <CardTitle className="text-xl">Sistema Integral de Gestión Educativa</CardTitle>
-          <CardDescription>Ingrese con su cuenta institucional</CardDescription>
+          <CardTitle className="text-xl">Kernel Aula</CardTitle>
+          <CardDescription>Sistema integral de gestión educativa · Ingrese con su cuenta institucional</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>

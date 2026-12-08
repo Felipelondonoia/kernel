@@ -129,7 +129,7 @@ async function step(page, text, ms = 2600) { await caption(page, text); await wa
   await page.goto(BASE + '/usuarios');
   await page.getByText('Acceso no autorizado').waitFor();
   await step(page, 'Si fuerza la URL: 403 en la interfaz… y también en la API (la autorización vive en Laravel)', 4200);
-  await step(page, 'SIGE · Fase 1: autenticación, roles y permisos, usuarios, auditoría y dashboard', 3200);
+  await step(page, 'Kernel Aula · Fase 1: autenticación, roles y permisos, usuarios, auditoría y dashboard', 3200);
 
   const video = page.video();
   await ctx.close();

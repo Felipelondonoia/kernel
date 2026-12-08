@@ -1,4 +1,4 @@
-# SIGE — Diccionario de datos (MySQL 8, InnoDB, utf8mb4_unicode_ci)
+# Kernel Aula — Diccionario de datos (MySQL 8, InnoDB, utf8mb4_unicode_ci)
 
 Convenciones comunes (no se repiten en cada tabla):
 

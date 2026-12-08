@@ -1,4 +1,4 @@
-# SIGE — Sistema Integral de Gestión Educativa
+# Kernel Aula — Sistema Integral de Gestión Educativa
 
 Monolito modular **Laravel 13 + MySQL 8** expuesto como API REST `/api/v1`, consumido por una SPA **React 19 + TypeScript + Vite** (y, en el futuro, por una app **React Native/Expo**).
 
