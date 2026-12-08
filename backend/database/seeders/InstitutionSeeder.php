@@ -13,7 +13,7 @@ class InstitutionSeeder extends Seeder
     public function run(): void
     {
         $institution = Institution::updateOrCreate(['code' => 'DEMO'], [
-            'name' => 'Institución Educativa Demostración Kernel Aula',
+            'name' => 'Institución Educativa Demostración SIGE',
             'legal_id' => '000000000-0',
             'institution_type' => 'school',
             'email' => 'contacto@demo.sige.test',
