@@ -1,0 +1,459 @@
+openapi: 3.1.0
+info:
+  title: SIGE API
+  version: 1.0.0-fase1
+  description: |
+    API REST del Sistema Integral de Gestión Educativa. Autenticación por cookie de sesión
+    (SPA, con CSRF de Sanctum) o token Bearer (clientes móviles). Ver docs/03_API_V1.md.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+  - sessionCookie: []
+tags:
+  - name: Auth
+  - name: Usuarios
+  - name: Roles
+  - name: Auditoría
+  - name: Dashboard
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Iniciar sesión (cookie para SPA o token para móvil)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, maxLength: 150 }
+                password: { type: string, maxLength: 255 }
+                device_name: { type: string, maxLength: 100, description: Solo clientes móviles; devuelve token Bearer }
+      responses:
+        '200':
+          description: Autenticado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      user: { $ref: '#/components/schemas/AuthUser' }
+                      token: { type: [string, 'null'] }
+                      token_type: { type: [string, 'null'], enum: [Bearer, null] }
+                      expires_in_minutes: { type: [integer, 'null'] }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Cerrar sesión o revocar el token actual
+      responses:
+        '200': { description: Sesión cerrada }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Perfil y permisos efectivos del usuario autenticado
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/AuthUser' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /auth/tokens:
+    get:
+      tags: [Auth]
+      summary: Dispositivos (tokens) del usuario
+      responses:
+        '200': { description: OK }
+  /auth/tokens/{tokenId}:
+    delete:
+      tags: [Auth]
+      summary: Revocar un dispositivo propio
+      parameters:
+        - { name: tokenId, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Revocado }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /users:
+    get:
+      tags: [Usuarios]
+      summary: Listar usuarios de la institución
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/Search'
+        - { name: sort, in: query, schema: { type: string, enum: [name, -name, email, -email, created_at, -created_at, last_login_at, -last_login_at] } }
+        - { name: 'filter[role]', in: query, schema: { type: string } }
+        - { name: 'filter[is_active]', in: query, schema: { type: boolean } }
+      responses:
+        '200':
+          description: Página de usuarios
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedBase'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/User' } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Usuarios]
+      summary: Crear usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, password_confirmation]
+              properties:
+                name: { type: string, maxLength: 150 }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 10 }
+                password_confirmation: { type: string }
+                is_active: { type: boolean }
+                must_change_password: { type: boolean }
+                roles: { type: array, items: { type: string } }
+      responses:
+        '201': { $ref: '#/components/responses/UserResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /users/{user}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    get:
+      tags: [Usuarios]
+      summary: Ver usuario
+      responses:
+        '200': { $ref: '#/components/responses/UserResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Usuarios]
+      summary: Actualizar usuario
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: [string, 'null'] }
+                password_confirmation: { type: string }
+                must_change_password: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/UserResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /users/{user}/status:
+    patch:
+      tags: [Usuarios]
+      summary: Activar o desactivar usuario
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      requestBody: { $ref: '#/components/requestBodies/Status' }
+      responses:
+        '200': { $ref: '#/components/responses/UserResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /users/{user}/roles:
+    put:
+      tags: [Usuarios]
+      summary: Reemplazar roles del usuario
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [roles], properties: { roles: { type: array, items: { type: string } } } }
+      responses:
+        '200': { $ref: '#/components/responses/UserResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /users/{user}/permissions:
+    put:
+      tags: [Usuarios]
+      summary: Reemplazar permisos directos del usuario
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [permissions], properties: { permissions: { type: array, items: { type: string } } } }
+      responses:
+        '200': { $ref: '#/components/responses/UserResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /roles:
+    get:
+      tags: [Roles]
+      summary: Listar roles
+      parameters:
+        - { name: only_active, in: query, schema: { type: boolean } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Role' } } } }
+    post:
+      tags: [Roles]
+      summary: Crear rol
+      requestBody: { $ref: '#/components/requestBodies/RoleBody' }
+      responses:
+        '201': { $ref: '#/components/responses/RoleResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /roles/{role}:
+    parameters:
+      - { name: role, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Roles]
+      summary: Ver rol
+      responses:
+        '200': { $ref: '#/components/responses/RoleResponse' }
+    put:
+      tags: [Roles]
+      summary: Actualizar rol y sus permisos
+      requestBody: { $ref: '#/components/requestBodies/RoleBody' }
+      responses:
+        '200': { $ref: '#/components/responses/RoleResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /roles/{role}/status:
+    patch:
+      tags: [Roles]
+      summary: Activar o desactivar rol
+      parameters:
+        - { name: role, in: path, required: true, schema: { type: integer } }
+      requestBody: { $ref: '#/components/requestBodies/Status' }
+      responses:
+        '200': { $ref: '#/components/responses/RoleResponse' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /permissions:
+    get:
+      tags: [Roles]
+      summary: Catálogo de permisos agrupado por módulo
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        module: { type: string }
+                        label: { type: string }
+                        permissions:
+                          type: array
+                          items: { type: object, properties: { name: { type: string }, action: { type: string }, description: { type: string } } }
+  /audit-logs:
+    get:
+      tags: [Auditoría]
+      summary: Consultar bitácora de auditoría
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - { name: sort, in: query, schema: { type: string, enum: [created_at, -created_at, event, -event] } }
+        - { name: 'filter[event]', in: query, schema: { type: string }, description: Prefijo del evento }
+        - { name: 'filter[user_id]', in: query, schema: { type: integer } }
+        - { name: 'filter[auditable_type]', in: query, schema: { type: string } }
+        - { name: 'filter[auditable_id]', in: query, schema: { type: integer } }
+        - { name: 'filter[from]', in: query, schema: { type: string, format: date } }
+        - { name: 'filter[to]', in: query, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Página de registros
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedBase'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/AuditLog' } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /dashboard/summary:
+    get:
+      tags: [Dashboard]
+      summary: Indicadores autorizados para el usuario
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: campus_id, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      filters: { type: object, properties: { from: { type: string, format: date }, to: { type: string, format: date } } }
+                      generated_at: { type: string, format: date-time }
+                      widgets: { type: array, items: { $ref: '#/components/schemas/Widget' } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, description: Token Sanctum emitido por /auth/login con device_name }
+    sessionCookie: { type: apiKey, in: cookie, name: sige-session, description: 'Cookie de sesión de la SPA; requiere cabecera X-XSRF-TOKEN' }
+  parameters:
+    Page: { name: page, in: query, schema: { type: integer, minimum: 1 } }
+    PerPage: { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 15 } }
+    Search: { name: search, in: query, schema: { type: string, maxLength: 100 } }
+    UserId: { name: user, in: path, required: true, schema: { type: integer } }
+  requestBodies:
+    Status:
+      required: true
+      content:
+        application/json:
+          schema: { type: object, required: [is_active], properties: { is_active: { type: boolean } } }
+    RoleBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              display_name: { type: string, maxLength: 100 }
+              description: { type: [string, 'null'], maxLength: 255 }
+              permissions: { type: array, items: { type: string } }
+  responses:
+    UserResponse:
+      description: Usuario
+      content:
+        application/json:
+          schema: { type: object, properties: { data: { $ref: '#/components/schemas/User' } } }
+    RoleResponse:
+      description: Rol
+      content:
+        application/json:
+          schema: { type: object, properties: { data: { $ref: '#/components/schemas/Role' } } }
+    Unauthenticated:
+      description: No autenticado o cuenta inactiva
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Forbidden:
+      description: Sin permiso
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NotFound:
+      description: No existe
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    ValidationError:
+      description: Datos inválidos o regla de negocio
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    TooManyRequests:
+      description: Límite de peticiones
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    Error:
+      type: object
+      required: [message, code]
+      properties:
+        message: { type: string }
+        code: { type: string, enum: [unauthenticated, account_inactive, forbidden, not_found, csrf_mismatch, validation_error, business_rule, last_superadmin, too_many_requests, http_error, server_error] }
+        errors: { type: object, additionalProperties: { type: array, items: { type: string } } }
+    PaginatedBase:
+      type: object
+      properties:
+        links: { type: object }
+        meta:
+          type: object
+          properties:
+            current_page: { type: integer }
+            from: { type: [integer, 'null'] }
+            last_page: { type: integer }
+            per_page: { type: integer }
+            to: { type: [integer, 'null'] }
+            total: { type: integer }
+    RoleSummary:
+      type: object
+      properties: { id: { type: integer }, name: { type: string }, display_name: { type: string } }
+    AuthUser:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        must_change_password: { type: boolean }
+        last_login_at: { type: [string, 'null'], format: date-time }
+        institution:
+          type: [object, 'null']
+          properties:
+            id: { type: integer }
+            name: { type: string }
+            institution_type: { type: string }
+            primary_color: { type: [string, 'null'] }
+            secondary_color: { type: [string, 'null'] }
+        person: { type: [object, 'null'], properties: { id: { type: integer }, full_name: { type: string } } }
+        roles: { type: array, items: { $ref: '#/components/schemas/RoleSummary' } }
+        permissions: { type: array, items: { type: string } }
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        is_active: { type: boolean }
+        must_change_password: { type: boolean }
+        institution_id: { type: [integer, 'null'] }
+        person_id: { type: [integer, 'null'] }
+        last_login_at: { type: [string, 'null'], format: date-time }
+        created_at: { type: string, format: date-time }
+        roles: { type: array, items: { $ref: '#/components/schemas/RoleSummary' } }
+        direct_permissions: { type: array, items: { type: string } }
+    Role:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        display_name: { type: string }
+        description: { type: [string, 'null'] }
+        is_system: { type: boolean }
+        is_active: { type: boolean }
+        users_count: { type: integer }
+        permissions: { type: array, items: { type: string } }
+        updated_at: { type: [string, 'null'], format: date-time }
+    AuditLog:
+      type: object
+      properties:
+        id: { type: integer }
+        event: { type: string }
+        user: { type: [object, 'null'], properties: { id: { type: integer }, name: { type: string } } }
+        auditable_type: { type: [string, 'null'] }
+        auditable_id: { type: [integer, 'null'] }
+        old_values: { type: [object, 'null'] }
+        new_values: { type: [object, 'null'] }
+        ip_address: { type: [string, 'null'] }
+        created_at: { type: string, format: date-time }
+    Widget:
+      type: object
+      required: [key, type, title]
+      properties:
+        key: { type: string }
+        type: { type: string, enum: [kpi, series, distribution, list] }
+        title: { type: string }
+        value: { type: number, description: Solo kpi }
+        description: { type: string }
+        tone: { type: string, enum: [default, warning, danger] }
+        data: { type: array, items: { type: object, properties: { label: { type: string }, value: { type: number } } } }
+        items: { type: array, items: { type: object, properties: { label: { type: string }, value: { type: string } } } }

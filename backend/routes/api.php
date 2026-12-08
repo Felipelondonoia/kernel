@@ -1,0 +1,84 @@
+<?php
+
+use App\Http\Controllers\Api\V1\AcademicCatalogController;
+use App\Http\Controllers\Api\V1\AuditLogController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\ClassroomController;
+use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\GroupController;
+use App\Http\Controllers\Api\V1\MasterScheduleController;
+use App\Http\Controllers\Api\V1\PermissionController;
+use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\ScheduleController;
+use App\Http\Controllers\Api\V1\SubjectController;
+use App\Http\Controllers\Api\V1\SubjectOfferingController;
+use App\Http\Controllers\Api\V1\TeacherAvailabilityController;
+use App\Http\Controllers\Api\V1\TeacherController;
+use App\Http\Controllers\Api\V1\UserController;
+use Illuminate\Support\Facades\Route;
+
+/*
+| API REST v1 de SIGE. Consumida por la SPA web (cookie + CSRF) y por la app móvil (Bearer).
+| Toda ruta protegida pasa por: auth:sanctum → usuario activo → Policy/permiso en el controlador.
+*/
+Route::prefix('v1')->name('api.v1.')->group(function () {
+    Route::post('auth/login', [AuthController::class, 'login'])
+        ->middleware('throttle:login')
+        ->name('auth.login');
+
+    Route::middleware(['auth:sanctum', 'active', 'throttle:api'])->group(function () {
+        Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+        Route::get('auth/me', [AuthController::class, 'me'])->name('auth.me');
+        Route::get('auth/tokens', [AuthController::class, 'tokens'])->name('auth.tokens');
+        Route::delete('auth/tokens/{tokenId}', [AuthController::class, 'revokeToken'])->whereNumber('tokenId')->name('auth.tokens.revoke');
+
+        Route::get('dashboard/summary', [DashboardController::class, 'summary'])->name('dashboard.summary');
+
+        Route::apiResource('users', UserController::class)->except('destroy');
+        Route::patch('users/{user}/status', [UserController::class, 'updateStatus'])->name('users.status');
+        Route::put('users/{user}/roles', [UserController::class, 'syncRoles'])->name('users.roles');
+        Route::put('users/{user}/permissions', [UserController::class, 'syncPermissions'])->name('users.permissions');
+
+        Route::apiResource('roles', RoleController::class)->except('destroy');
+        Route::patch('roles/{role}/status', [RoleController::class, 'updateStatus'])->name('roles.status');
+        Route::get('permissions', [PermissionController::class, 'index'])->name('permissions.index');
+
+        Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+
+        // Estructura académica, docentes, grupos y asignación docente.
+        Route::get('academic-catalog', AcademicCatalogController::class)->name('academic-catalog');
+
+        Route::apiResource('subjects', SubjectController::class)->except('destroy');
+        Route::patch('subjects/{subject}/status', [SubjectController::class, 'updateStatus'])->name('subjects.status');
+
+        Route::apiResource('teachers', TeacherController::class)->except('destroy');
+        Route::patch('teachers/{teacher}/status', [TeacherController::class, 'updateStatus'])->name('teachers.status');
+
+        Route::apiResource('groups', GroupController::class)->except('destroy');
+        Route::patch('groups/{group}/status', [GroupController::class, 'updateStatus'])->name('groups.status');
+        Route::post('groups/{group}/subjects', [GroupController::class, 'addSubjects'])->name('groups.subjects.add');
+
+        Route::patch('subject-offerings/{offering}', [SubjectOfferingController::class, 'update'])->name('subject-offerings.update');
+        Route::delete('subject-offerings/{offering}', [SubjectOfferingController::class, 'destroy'])->name('subject-offerings.destroy');
+        Route::get('subject-offerings/{offering}/candidates', [SubjectOfferingController::class, 'candidates'])->name('subject-offerings.candidates');
+        Route::put('subject-offerings/{offering}/teacher', [SubjectOfferingController::class, 'assignTeacher'])->name('subject-offerings.teacher.assign');
+        Route::delete('subject-offerings/{offering}/teacher', [SubjectOfferingController::class, 'removeTeacher'])->name('subject-offerings.teacher.remove');
+
+        // Programación académica: aulas, disponibilidad docente y horario semanal.
+        Route::get('classrooms', [ClassroomController::class, 'index'])->name('classrooms.index');
+        Route::post('classrooms', [ClassroomController::class, 'store'])->name('classrooms.store');
+        Route::put('classrooms/{classroom}', [ClassroomController::class, 'update'])->name('classrooms.update');
+        Route::patch('classrooms/{classroom}/status', [ClassroomController::class, 'updateStatus'])->name('classrooms.status');
+
+        Route::get('teachers/{teacher}/availability', [TeacherAvailabilityController::class, 'show'])->name('teachers.availability.show');
+        Route::put('teachers/{teacher}/availability', [TeacherAvailabilityController::class, 'update'])->name('teachers.availability.update');
+
+        Route::get('schedules', [ScheduleController::class, 'index'])->name('schedules.index');
+        Route::get('schedules/master', MasterScheduleController::class)->name('schedules.master');
+        Route::post('schedules/check', [ScheduleController::class, 'check'])->name('schedules.check');
+        Route::post('schedules/swap', [ScheduleController::class, 'swap'])->name('schedules.swap');
+        Route::post('schedules', [ScheduleController::class, 'store'])->name('schedules.store');
+        Route::put('schedules/{schedule}', [ScheduleController::class, 'update'])->name('schedules.update');
+        Route::delete('schedules/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
+    });
+});

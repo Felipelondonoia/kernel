@@ -1,0 +1,20 @@
+# Servicios de apoyo para desarrollo local. La aplicación se ejecuta con `php artisan serve` y `npm run dev`.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: sige
+      MYSQL_USER: sige
+      MYSQL_PASSWORD: sige_local_dev
+      MYSQL_ROOT_PASSWORD: root_local_dev
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports: ["3306:3306"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql-init.sql:/docker-entrypoint-initdb.d/01-test-db.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 20
+volumes:
+  mysql-data:

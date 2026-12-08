@@ -1,0 +1,65 @@
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import { AppLayout } from '@/components/layout/app-layout'
+import { RedirectIfAuthenticated, RequireAuth, RequirePermission } from '@/components/common/route-guards'
+import { NotFoundPage } from '@/components/common/status-pages'
+import { MyTeachingLoadRedirect } from '@/features/teachers/my-teaching-load-redirect'
+import { LoginPage } from '@/features/auth/login-page'
+
+// Cada módulo se carga bajo demanda (code splitting por ruta).
+const page = (loader: () => Promise<{ Component: React.ComponentType }>) => ({ lazy: loader })
+
+export const routes: RouteObject[] = [
+  {
+    element: <RedirectIfAuthenticated />,
+    children: [{ path: '/login', element: <LoginPage /> }],
+  },
+  {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <AppLayout />,
+        children: [
+          { index: true, element: <Navigate to="/dashboard" replace /> },
+          { element: <RequirePermission permission="dashboard.view" />, children: [{ path: '/dashboard', ...page(async () => ({ Component: (await import('@/features/dashboard/dashboard-page')).DashboardPage })) }] },
+          { element: <RequirePermission permission="users.view" />, children: [{ path: '/usuarios', ...page(async () => ({ Component: (await import('@/features/users/users-page')).UsersPage })) }] },
+          {
+            element: <RequirePermission permission={['roles.view', 'users.assign_roles']} />,
+            children: [
+              { path: '/roles', ...page(async () => ({ Component: (await import('@/features/roles/roles-page')).RolesPage })) },
+              { path: '/roles/:id', ...page(async () => ({ Component: (await import('@/features/roles/role-editor-page')).RoleEditorPage })) },
+            ],
+          },
+          { element: <RequirePermission permission="teachers.view" />, children: [{ path: '/docentes', ...page(async () => ({ Component: (await import('@/features/teachers/teachers-page')).TeachersPage })) }] },
+          {
+            element: <RequirePermission permission={['teachers.view', 'teachers.view_own']} />,
+            children: [
+              { path: '/docentes/:id', ...page(async () => ({ Component: (await import('@/features/teachers/teacher-detail-page')).TeacherDetailPage })) },
+              { path: '/mi-carga', element: <MyTeachingLoadRedirect /> },
+            ],
+          },
+          {
+            element: <RequirePermission permission="groups.view" />,
+            children: [
+              { path: '/grupos', ...page(async () => ({ Component: (await import('@/features/groups/groups-page')).GroupsPage })) },
+              { path: '/grupos/:id', ...page(async () => ({ Component: (await import('@/features/groups/group-detail-page')).GroupDetailPage })) },
+            ],
+          },
+          {
+            element: <RequirePermission permission={['schedules.view', 'schedules.view_own']} />,
+            children: [
+              { path: '/horarios', ...page(async () => ({ Component: (await import('@/features/schedules/schedules-page')).SchedulesPage })) },
+              { path: '/horarios/general', ...page(async () => ({ Component: (await import('@/features/schedules/master-schedule-page')).MasterSchedulePage })) },
+              { path: '/mi-horario', ...page(async () => ({ Component: (await import('@/features/schedules/schedules-page')).SchedulesPage })) },
+            ],
+          },
+          { element: <RequirePermission permission="academic_structure.view" />, children: [{ path: '/aulas', ...page(async () => ({ Component: (await import('@/features/classrooms/classrooms-page')).ClassroomsPage })) }] },
+          { element: <RequirePermission permission="academic_structure.view" />, children: [{ path: '/asignaturas', ...page(async () => ({ Component: (await import('@/features/subjects/subjects-page')).SubjectsPage })) }] },
+          { element: <RequirePermission permission="audit.view" />, children: [{ path: '/auditoria', ...page(async () => ({ Component: (await import('@/features/audit/audit-page')).AuditPage })) }] },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+    ],
+  },
+]
+
+export const router = createBrowserRouter(routes)

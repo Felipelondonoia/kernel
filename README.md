@@ -1,0 +1,103 @@
+# SIGE — Sistema Integral de Gestión Educativa
+
+Monolito modular **Laravel 13 + MySQL 8** expuesto como API REST `/api/v1`, consumido por una SPA **React 19 + TypeScript + Vite** (y, en el futuro, por una app **React Native/Expo**).
+
+| Carpeta | Contenido |
+|---|---|
+| `backend/` | API Laravel (Sanctum, Spatie Permission, Policies, FormRequests, servicios, pruebas) |
+| `frontend/` | SPA React (Router 8, TanStack Query, RHF + Zod, Tailwind 4, shadcn/ui, Recharts) |
+| `docs/` | Análisis, diccionario de datos, contrato API, OpenAPI y evidencias de validación |
+| `docker-compose.yml` | MySQL 8 para desarrollo local |
+
+## Estado
+
+**Horarios** (programación con validación de conflictos), **docentes, grupos, asignaturas y asignación docente** disponibles (ver `docs/06_…`).
+
+**Fase 1 completada:** arquitectura, autenticación web (cookie + CSRF) y móvil (token), roles y permisos con reglas anti-escalamiento, gestión de usuarios y roles, auditoría, layout responsive y dashboard extensible con datos reales. Ver `docs/04_FASE1_VALIDACION.md`.
+
+## Requisitos
+
+- PHP ≥ 8.3 con `pdo_mysql`, Composer 2
+- Node.js ≥ 20 (probado con 22)
+- MySQL 8 (local o `docker compose up -d mysql`)
+
+## Puesta en marcha (desarrollo)
+
+```bash
+docker compose up -d mysql
+```
+
+```bash
+cd backend
+composer install
+cp .env.example .env
+php artisan key:generate
+```
+
+`.env.example` ya trae los valores locales (`DB_PASSWORD=sige_local_dev`, igual que `docker-compose.yml`, y `SEED_DEMO_PASSWORD=SigeDemo2026`). Si deja `SEED_DEMO_PASSWORD` vacío, el seeder genera una contraseña aleatoria y la imprime una sola vez.
+
+```bash
+php artisan migrate --seed
+```
+
+```bash
+php artisan serve --port=8000
+```
+
+En otra terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Abra http://localhost:5173. Vite redirige `/api` y `/sanctum` al backend, así que la SPA y la API comparten origen y la cookie de sesión funciona sin configuración adicional.
+
+### Cuentas de demostración (ficticias)
+
+Una por rol, todas con la contraseña del seeder: `superadmin@sige.test`, `admin@sige.test`, `rectoria@sige.test`, `coordinacion@sige.test`, `secretaria@sige.test`, `docente@sige.test`, `estudiante@sige.test`, `acudiente@sige.test`, `administrativo@sige.test`. El seeder de demo **no se ejecuta en producción**.
+
+## Pruebas
+
+```bash
+cd backend && php artisan test
+```
+
+```bash
+cd frontend && npm test && npm run typecheck && npm run lint
+```
+
+Validación de extremo a extremo en navegador (requiere backend y `npm run dev` activos, base recién sembrada):
+
+```bash
+cd frontend && node e2e/fase1.cjs
+```
+
+## Autenticación
+
+| Cliente | Flujo |
+|---|---|
+| SPA web | `GET /sanctum/csrf-cookie` → `POST /api/v1/auth/login {email, password}` → cookie de sesión HttpOnly. Las peticiones envían `X-XSRF-TOKEN`. Ningún token en `localStorage`. |
+| Móvil / integraciones | `POST /api/v1/auth/login {email, password, device_name}` → `{ token }`. Enviar `Authorization: Bearer <token>`. Vigencia: `SANCTUM_TOKEN_EXPIRATION` (30 días por defecto); revocable en `DELETE /auth/tokens/{id}`. |
+
+Límite: 5 intentos **fallidos** por minuto por correo+IP y 20 peticiones por minuto por IP; todo intento queda en `login_attempts`.
+
+## Despliegue a producción (resumen)
+
+1. `APP_ENV=production`, `APP_DEBUG=false`, HTTPS obligatorio (se fuerza el esquema `https`).
+2. `SESSION_SECURE_COOKIE=true`, `SESSION_DOMAIN` y `SANCTUM_STATEFUL_DOMAINS` con el dominio real del SPA; `CORS_ALLOWED_ORIGINS` solo con ese origen.
+3. `php artisan migrate --force` y `php artisan db:seed --class=PermissionSeeder --force` (idempotente: sincroniza el catálogo de permisos en cada despliegue).
+4. `php artisan config:cache route:cache` y un worker de colas (`php artisan queue:work`) supervisado.
+5. Frontend: `npm run build` y servir `frontend/dist` desde el mismo dominio (o subdominio) que la API.
+6. Copias de seguridad diarias de MySQL con restauración probada periódicamente (ver política en `docs/01_ARQUITECTURA_Y_ANALISIS.md`).
+
+## Documentación
+
+- `docs/01_ARQUITECTURA_Y_ANALISIS.md`: arquitectura, módulos, ER, carpetas, matriz de roles, dashboard, cronograma, MVP, navegación, endpoints y criterios de aceptación.
+- `docs/02_DICCIONARIO_DE_DATOS.md`: todas las tablas del sistema (Fase 1 implementada; demás fases especificadas).
+- `docs/03_API_V1.md` y `docs/openapi.yaml`: contrato de la API.
+- `docs/04_FASE1_VALIDACION.md`: criterios de aceptación de la Fase 1 y su evidencia.
+- `docs/05_INSTALACION_LOCAL.md`: instalación paso a paso en Windows, Mac o Linux.
+- `docs/06_MODULO_DOCENTES_GRUPOS_ASIGNATURAS.md`: docentes, grupos, asignaturas y asignación docente.
+- `docs/07_MODULO_HORARIOS.md`: programación académica, conflictos, excepciones, aulas y disponibilidad.

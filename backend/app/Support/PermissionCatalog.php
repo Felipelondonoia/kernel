@@ -1,0 +1,211 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\RoleName;
+
+/**
+ * Catálogo único de permisos del sistema y asignación base por rol.
+ *
+ * Convención: `modulo.accion`. Acciones: view, view_own, create, update, delete,
+ * approve, export, close, más acciones específicas cuando el dominio lo exige.
+ * Los permisos de módulos aún no implementados existen desde la Fase 1 para que la
+ * matriz de roles sea estable; las rutas que los usan se agregan en su fase.
+ */
+final class PermissionCatalog
+{
+    /** @var array<string, array{label: string, actions: array<string, string>}> */
+    public const MODULES = [
+        'dashboard' => ['label' => 'Dashboard', 'actions' => [
+            'view' => 'Ver el dashboard',
+            'view_institutional' => 'Ver indicadores institucionales',
+        ]],
+        'users' => ['label' => 'Usuarios', 'actions' => [
+            'view' => 'Consultar usuarios',
+            'create' => 'Crear usuarios',
+            'update' => 'Editar usuarios',
+            'delete' => 'Activar o desactivar usuarios',
+            'export' => 'Exportar usuarios',
+            'assign_roles' => 'Asignar roles a usuarios',
+            'assign_permissions' => 'Otorgar permisos individuales',
+        ]],
+        'roles' => ['label' => 'Roles y permisos', 'actions' => [
+            'view' => 'Consultar roles',
+            'create' => 'Crear roles',
+            'update' => 'Editar roles y sus permisos',
+            'delete' => 'Activar o desactivar roles',
+        ]],
+        'audit' => ['label' => 'Auditoría', 'actions' => [
+            'view' => 'Consultar bitácora',
+            'export' => 'Exportar bitácora',
+        ]],
+        'settings' => ['label' => 'Configuración institucional', 'actions' => [
+            'view' => 'Consultar configuración',
+            'update' => 'Modificar configuración',
+        ]],
+        'academic_structure' => ['label' => 'Estructura académica y asignaturas', 'actions' => [
+            'view' => 'Consultar estructura y asignaturas', 'create' => 'Crear', 'update' => 'Editar', 'delete' => 'Inactivar',
+        ]],
+        'students' => ['label' => 'Estudiantes', 'actions' => [
+            'view' => 'Consultar estudiantes', 'view_own' => 'Consultar propios o vinculados',
+            'create' => 'Registrar', 'update' => 'Editar', 'delete' => 'Inactivar',
+            'import' => 'Importar desde Excel', 'export' => 'Exportar',
+        ]],
+        'teachers' => ['label' => 'Docentes', 'actions' => [
+            'view' => 'Consultar docentes', 'view_own' => 'Consultar perfil propio',
+            'create' => 'Registrar', 'update' => 'Editar', 'delete' => 'Inactivar', 'export' => 'Exportar',
+        ]],
+        'groups' => ['label' => 'Grupos', 'actions' => [
+            'view' => 'Consultar grupos', 'create' => 'Crear', 'update' => 'Editar', 'delete' => 'Inactivar',
+        ]],
+        'teaching_assignments' => ['label' => 'Asignación docente', 'actions' => [
+            'view' => 'Consultar asignaciones de docentes a asignaturas y grupos',
+            'manage' => 'Asignar, cambiar o retirar docentes de asignaturas y grupos',
+        ]],
+        'enrollments' => ['label' => 'Matrículas', 'actions' => [
+            'view' => 'Consultar matrículas', 'view_own' => 'Consultar propias o vinculadas',
+            'create' => 'Matricular', 'update' => 'Cambios de grupo, retiros y reintegros',
+            'delete' => 'Anular matrícula', 'export' => 'Exportar',
+        ]],
+        'schedules' => ['label' => 'Programación académica', 'actions' => [
+            'view' => 'Consultar programación', 'view_own' => 'Consultar horario propio',
+            'create' => 'Programar', 'update' => 'Modificar o reprogramar', 'delete' => 'Cancelar',
+            'override' => 'Autorizar excepciones de conflicto', 'export' => 'Exportar',
+        ]],
+        'attendance' => ['label' => 'Asistencia de estudiantes', 'actions' => [
+            'view' => 'Consultar asistencia', 'view_own' => 'Consultar asistencia propia o vinculada',
+            'create' => 'Registrar asistencia de sus sesiones', 'correct' => 'Corregir asistencia registrada',
+            'export' => 'Exportar',
+        ]],
+        'teacher_attendance' => ['label' => 'Asistencia docente', 'actions' => [
+            'view' => 'Consultar ejecución docente', 'view_own' => 'Consultar ejecución propia',
+            'create' => 'Registrar clase realizada', 'update' => 'Gestionar novedades y sustituciones',
+            'export' => 'Exportar',
+        ]],
+        'grades' => ['label' => 'Calificaciones', 'actions' => [
+            'view' => 'Consultar calificaciones', 'view_own' => 'Consultar calificaciones publicadas propias',
+            'create' => 'Registrar notas de sus asignaciones', 'approve' => 'Aprobar cambios extraordinarios',
+            'close' => 'Cerrar cortes y periodos', 'publish' => 'Publicar calificaciones', 'export' => 'Exportar',
+        ]],
+        'activities' => ['label' => 'Actividades', 'actions' => [
+            'view' => 'Consultar actividades', 'view_own' => 'Consultar actividades propias',
+            'create' => 'Crear actividades', 'update' => 'Editar', 'delete' => 'Archivar',
+        ]],
+        'leave_requests' => ['label' => 'Permisos y justificaciones', 'actions' => [
+            'view' => 'Consultar solicitudes', 'view_own' => 'Consultar solicitudes propias',
+            'create' => 'Presentar solicitudes', 'approve' => 'Aprobar o rechazar', 'export' => 'Exportar',
+        ]],
+        'followups' => ['label' => 'Seguimiento académico', 'actions' => [
+            'view' => 'Consultar seguimiento', 'view_own' => 'Consultar seguimiento propio o vinculado',
+            'create' => 'Registrar seguimiento', 'update' => 'Editar seguimiento',
+            'view_confidential' => 'Ver registros confidenciales',
+        ]],
+        'announcements' => ['label' => 'Comunicaciones', 'actions' => [
+            'view' => 'Consultar comunicaciones', 'create' => 'Publicar', 'update' => 'Editar', 'delete' => 'Retirar',
+        ]],
+        'reports' => ['label' => 'Reportes', 'actions' => [
+            'view' => 'Consultar reportes', 'export' => 'Descargar reportes',
+        ]],
+        'portal' => ['label' => 'Portal estudiante / acudiente', 'actions' => [
+            'view' => 'Acceder al portal',
+        ]],
+    ];
+
+    /** @return list<array{name: string, module: string, action: string, description: string}> */
+    public static function all(): array
+    {
+        $out = [];
+        foreach (self::MODULES as $module => $def) {
+            foreach ($def['actions'] as $action => $description) {
+                $out[] = ['name' => "{$module}.{$action}", 'module' => $module, 'action' => $action, 'description' => $description];
+            }
+        }
+
+        return $out;
+    }
+
+    /** @return list<string> */
+    public static function names(): array
+    {
+        return array_column(self::all(), 'name');
+    }
+
+    /**
+     * Permisos base por rol. `*` = todos los permisos del catálogo.
+     *
+     * @return array<string, list<string>>
+     */
+    public static function roleMatrix(): array
+    {
+        $readAcademic = [
+            'academic_structure.view', 'students.view', 'teachers.view', 'groups.view', 'teaching_assignments.view',
+            'enrollments.view', 'schedules.view', 'attendance.view', 'teacher_attendance.view', 'grades.view', 'activities.view',
+            'leave_requests.view', 'followups.view', 'announcements.view', 'reports.view', 'reports.export',
+        ];
+
+        return [
+            RoleName::SuperAdmin->value => ['*'],
+
+            RoleName::InstitutionAdmin->value => array_merge(
+                self::except(['roles.create', 'roles.update', 'roles.delete', 'audit.export', 'followups.view_confidential']),
+            ),
+
+            RoleName::Rector->value => array_merge($readAcademic, [
+                'dashboard.view', 'dashboard.view_institutional', 'users.view', 'audit.view',
+                'followups.view_confidential', 'announcements.create', 'announcements.update',
+                'students.export', 'teachers.export', 'enrollments.export', 'attendance.export', 'grades.export',
+            ]),
+
+            RoleName::AcademicCoordinator->value => array_merge($readAcademic, [
+                'dashboard.view', 'dashboard.view_institutional',
+                'teaching_assignments.manage',
+                'schedules.create', 'schedules.update', 'schedules.delete', 'schedules.override', 'schedules.export',
+                'attendance.correct', 'attendance.export',
+                'teacher_attendance.create', 'teacher_attendance.update', 'teacher_attendance.export',
+                'grades.approve', 'grades.close', 'grades.publish', 'grades.export',
+                'leave_requests.approve', 'leave_requests.export',
+                'followups.create', 'followups.update', 'followups.view_confidential',
+                'announcements.create', 'announcements.update',
+            ]),
+
+            RoleName::AcademicSecretary->value => [
+                'dashboard.view', 'dashboard.view_institutional', 'users.view', 'academic_structure.view',
+                'students.view', 'students.create', 'students.update', 'students.delete', 'students.import', 'students.export',
+                'teachers.view', 'groups.view', 'teaching_assignments.view',
+                'enrollments.view', 'enrollments.create', 'enrollments.update', 'enrollments.delete', 'enrollments.export',
+                'schedules.view', 'attendance.view', 'grades.view', 'leave_requests.view',
+                'announcements.view', 'announcements.create', 'reports.view', 'reports.export',
+            ],
+
+            RoleName::Teacher->value => [
+                'dashboard.view', 'students.view_own', 'teachers.view_own', 'schedules.view_own',
+                'attendance.view_own', 'attendance.create', 'teacher_attendance.view_own', 'teacher_attendance.create',
+                'grades.view_own', 'grades.create', 'activities.view_own', 'activities.create', 'activities.update',
+                'activities.delete', 'leave_requests.view_own', 'leave_requests.create',
+                'followups.view_own', 'followups.create', 'announcements.view', 'reports.view',
+            ],
+
+            RoleName::Student->value => [
+                'dashboard.view', 'portal.view', 'students.view_own', 'enrollments.view_own', 'schedules.view_own',
+                'attendance.view_own', 'grades.view_own', 'activities.view_own',
+                'leave_requests.view_own', 'leave_requests.create', 'announcements.view',
+            ],
+
+            RoleName::Guardian->value => [
+                'dashboard.view', 'portal.view', 'students.view_own', 'enrollments.view_own', 'schedules.view_own',
+                'attendance.view_own', 'grades.view_own', 'activities.view_own', 'followups.view_own',
+                'leave_requests.view_own', 'leave_requests.create', 'announcements.view',
+            ],
+
+            RoleName::AdministrativeStaff->value => [
+                'dashboard.view', 'announcements.view', 'leave_requests.view_own', 'leave_requests.create',
+            ],
+        ];
+    }
+
+    /** @param list<string> $excluded @return list<string> */
+    private static function except(array $excluded): array
+    {
+        return array_values(array_diff(self::names(), $excluded));
+    }
+}

@@ -1,0 +1,48 @@
+import { BookOpen, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
+
+export interface NavItem {
+  path: string
+  label: string
+  icon: LucideIcon
+  /** Se muestra si el usuario tiene alguno de estos permisos. */
+  permissions: string[]
+  section: 'Principal' | 'Académico' | 'Administración'
+  /** Solo para usuarios con perfil docente vinculado (la ruta usa su id). */
+  teacherOnly?: boolean
+}
+
+/**
+ * Solo se listan módulos YA implementados. Cada fase agrega sus entradas
+ * (ver mapa de navegación completo en docs/01_ARQUITECTURA_Y_ANALISIS.md, Anexo 1).
+ */
+export const NAV_ITEMS: NavItem[] = [
+  { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, permissions: ['dashboard.view'], section: 'Principal' },
+  { path: '/docentes', label: 'Docentes', icon: GraduationCap, permissions: ['teachers.view'], section: 'Académico' },
+  { path: '/grupos', label: 'Grupos', icon: UsersRound, permissions: ['groups.view'], section: 'Académico' },
+  { path: '/horarios/general', label: 'Horario general', icon: Grid3x3, permissions: ['schedules.view'], section: 'Académico' },
+  { path: '/horarios', label: 'Horarios', icon: CalendarDays, permissions: ['schedules.view'], section: 'Académico' },
+  { path: '/aulas', label: 'Aulas y espacios', icon: DoorOpen, permissions: ['academic_structure.view'], section: 'Académico' },
+  { path: '/asignaturas', label: 'Asignaturas', icon: BookOpen, permissions: ['academic_structure.view'], section: 'Académico' },
+  { path: '/mi-horario', label: 'Mi horario', icon: CalendarClock, permissions: ['schedules.view_own'], section: 'Académico', teacherOnly: true },
+  { path: '/mi-carga', label: 'Mi carga académica', icon: BriefcaseBusiness, permissions: ['teachers.view_own'], section: 'Académico', teacherOnly: true },
+  { path: '/usuarios', label: 'Usuarios', icon: Users, permissions: ['users.view'], section: 'Administración' },
+  { path: '/roles', label: 'Roles y permisos', icon: ShieldCheck, permissions: ['roles.view', 'users.assign_roles'], section: 'Administración' },
+  { path: '/auditoria', label: 'Auditoría', icon: History, permissions: ['audit.view'], section: 'Administración' },
+]
+
+/** Etiquetas para migas de pan. */
+export const BREADCRUMB_LABELS: Record<string, string> = {
+  dashboard: 'Dashboard',
+  usuarios: 'Usuarios',
+  roles: 'Roles y permisos',
+  nuevo: 'Nuevo',
+  auditoria: 'Auditoría',
+  docentes: 'Docentes',
+  grupos: 'Grupos',
+  asignaturas: 'Asignaturas',
+  'mi-carga': 'Mi carga académica',
+  horarios: 'Horarios',
+  general: 'Horario general',
+  'mi-horario': 'Mi horario',
+  aulas: 'Aulas y espacios',
+}
