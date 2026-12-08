@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClassroomController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\GradingController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\MasterScheduleController;
 use App\Http\Controllers\Api\V1\PermissionController;
@@ -74,6 +75,22 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::put('teachers/{teacher}/availability', [TeacherAvailabilityController::class, 'update'])->name('teachers.availability.update');
 
         Route::get('schedules', [ScheduleController::class, 'index'])->name('schedules.index');
+        // Calificaciones.
+        Route::get('grading/config', [GradingController::class, 'config'])->name('grading.config');
+        Route::put('grading/assessment-periods', [GradingController::class, 'configurePeriods'])->name('grading.periods.configure');
+        Route::get('grading/assessment-periods/{assessmentPeriod}/issues', [GradingController::class, 'closingIssues'])->name('grading.periods.issues');
+        Route::post('grading/assessment-periods/{assessmentPeriod}/close', [GradingController::class, 'close'])->name('grading.periods.close');
+        Route::get('gradebook/offerings', [GradingController::class, 'offerings'])->name('gradebook.offerings');
+        Route::get('gradebook/offerings/{offering}', [GradingController::class, 'show'])->name('gradebook.show');
+        Route::put('gradebook/offerings/{offering}/grades', [GradingController::class, 'saveGrades'])->name('gradebook.grades.save');
+        Route::get('gradebook/offerings/{offering}/summary', [GradingController::class, 'summary'])->name('gradebook.summary');
+        Route::post('assessments', [GradingController::class, 'storeAssessment'])->name('assessments.store');
+        Route::put('assessments/{assessment}', [GradingController::class, 'updateAssessment'])->name('assessments.update');
+        Route::delete('assessments/{assessment}', [GradingController::class, 'destroyAssessment'])->name('assessments.destroy');
+        Route::get('grade-change-requests', [GradingController::class, 'changeRequests'])->name('grade-change-requests.index');
+        Route::post('grade-change-requests', [GradingController::class, 'storeChangeRequest'])->name('grade-change-requests.store');
+        Route::post('grade-change-requests/{gradeChangeRequest}/{decision}', [GradingController::class, 'reviewChangeRequest'])->whereIn('decision', ['approve', 'reject'])->name('grade-change-requests.review');
+
         Route::get('schedules/master', MasterScheduleController::class)->name('schedules.master');
         Route::post('schedules/check', [ScheduleController::class, 'check'])->name('schedules.check');
         Route::post('schedules/swap', [ScheduleController::class, 'swap'])->name('schedules.swap');

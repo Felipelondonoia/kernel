@@ -1,4 +1,4 @@
-import { BookOpen, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import { BookOpen, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, NotebookPen, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
 
 export interface NavItem {
   path: string
@@ -21,6 +21,7 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/grupos', label: 'Grupos', icon: UsersRound, permissions: ['groups.view'], section: 'Académico' },
   { path: '/horarios/general', label: 'Horario general', icon: Grid3x3, permissions: ['schedules.view'], section: 'Académico' },
   { path: '/horarios', label: 'Horarios', icon: CalendarDays, permissions: ['schedules.view'], section: 'Académico' },
+  { path: '/calificaciones', label: 'Calificaciones', icon: NotebookPen, permissions: ['grades.view', 'grades.create'], section: 'Académico' },
   { path: '/aulas', label: 'Aulas y espacios', icon: DoorOpen, permissions: ['academic_structure.view'], section: 'Académico' },
   { path: '/asignaturas', label: 'Asignaturas', icon: BookOpen, permissions: ['academic_structure.view'], section: 'Académico' },
   { path: '/mi-horario', label: 'Mi horario', icon: CalendarClock, permissions: ['schedules.view_own'], section: 'Académico', teacherOnly: true },
@@ -45,4 +46,7 @@ export const BREADCRUMB_LABELS: Record<string, string> = {
   general: 'Horario general',
   'mi-horario': 'Mi horario',
   aulas: 'Aulas y espacios',
+  calificaciones: 'Calificaciones',
+  cortes: 'Cortes y cierre',
+  solicitudes: 'Solicitudes de cambio',
 }

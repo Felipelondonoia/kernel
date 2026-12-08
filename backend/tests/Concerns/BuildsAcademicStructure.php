@@ -5,16 +5,22 @@ namespace Tests\Concerns;
 use App\Models\AcademicGroup;
 use App\Models\AcademicLevel;
 use App\Models\AcademicPeriod;
+use App\Models\AssessmentPeriod;
 use App\Models\Campus;
 use App\Models\Classroom;
+use App\Models\Enrollment;
 use App\Models\Institution;
+use App\Models\Person;
 use App\Models\Schedule;
 use App\Models\Shift;
+use App\Models\Student;
+use App\Models\StudentSubjectEnrollment;
 use App\Models\Subject;
 use App\Models\SubjectOffering;
 use App\Models\Teacher;
 use App\Models\TeachingAssignment;
 use Database\Seeders\AcademicStructureSeeder;
+use Database\Seeders\GradingSeeder;
 use Database\Seeders\InstitutionSeeder;
 
 /** Estructura académica real (seeders) de la institución DEMO para pruebas de dominio. */
@@ -24,7 +30,7 @@ trait BuildsAcademicStructure
 
     protected function seedAcademicStructure(): void
     {
-        $this->seed([InstitutionSeeder::class, AcademicStructureSeeder::class]);
+        $this->seed([InstitutionSeeder::class, AcademicStructureSeeder::class, GradingSeeder::class]);
         $this->institution = Institution::where('code', 'DEMO')->firstOrFail();
         $this->period = AcademicPeriod::where('institution_id', $this->institution->id)->where('status', 'in_progress')->firstOrFail();
     }
@@ -96,5 +102,33 @@ trait BuildsAcademicStructure
             'weekday' => $weekday, 'start_time' => $start, 'end_time' => $end,
             'valid_from' => $this->period->starts_on->toDateString(), 'valid_to' => $this->period->ends_on->toDateString(), 'status' => 'active',
         ]);
+    }
+
+    /**
+     * Matricula estudiantes ficticios en el grupo y los inscribe en sus asignaturas activas.
+     *
+     * @return list<StudentSubjectEnrollment> inscripciones en la asignatura indicada
+     */
+    protected function enrollStudents(AcademicGroup $group, int $count, SubjectOffering $offering): array
+    {
+        $out = [];
+        for ($i = 0; $i < $count; $i++) {
+            $person = Person::factory()->create(['institution_id' => $group->institution_id, 'document_type' => 'TI']);
+            $student = Student::create(['institution_id' => $group->institution_id, 'person_id' => $person->id, 'student_code' => 'E'.$person->id, 'status' => 'active']);
+            $enrollment = Enrollment::create(['institution_id' => $group->institution_id, 'student_id' => $student->id, 'academic_period_id' => $group->academic_period_id, 'academic_group_id' => $group->id, 'status' => 'enrolled', 'enrolled_at' => now()->toDateString()]);
+            foreach (SubjectOffering::where('academic_group_id', $group->id)->where('status', 'active')->get() as $o) {
+                $sse = StudentSubjectEnrollment::create(['enrollment_id' => $enrollment->id, 'subject_offering_id' => $o->id, 'status' => 'active']);
+                if ($o->id === $offering->id) {
+                    $out[] = $sse;
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    protected function corte(int $sequence): AssessmentPeriod
+    {
+        return AssessmentPeriod::where('academic_period_id', $this->period->id)->where('sequence', $sequence)->firstOrFail();
     }
 }

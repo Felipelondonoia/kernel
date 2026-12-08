@@ -52,6 +52,15 @@ export const routes: RouteObject[] = [
               { path: '/mi-horario', ...page(async () => ({ Component: (await import('@/features/schedules/schedules-page')).SchedulesPage })) },
             ],
           },
+          {
+            element: <RequirePermission permission={['grades.view', 'grades.create']} />,
+            children: [
+              { path: '/calificaciones', ...page(async () => ({ Component: (await import('@/features/grades/grades-page')).GradesPage })) },
+              { path: '/calificaciones/:id', ...page(async () => ({ Component: (await import('@/features/grades/gradebook-page')).GradebookPage })) },
+            ],
+          },
+          { element: <RequirePermission permission={['grades.close', 'academic_structure.update']} />, children: [{ path: '/calificaciones/cortes', ...page(async () => ({ Component: (await import('@/features/grades/grading-periods-page')).GradingPeriodsPage })) }] },
+          { element: <RequirePermission permission={['grades.approve', 'grades.create']} />, children: [{ path: '/calificaciones/solicitudes', ...page(async () => ({ Component: (await import('@/features/grades/change-requests-page')).ChangeRequestsPage })) }] },
           { element: <RequirePermission permission="academic_structure.view" />, children: [{ path: '/aulas', ...page(async () => ({ Component: (await import('@/features/classrooms/classrooms-page')).ClassroomsPage })) }] },
           { element: <RequirePermission permission="academic_structure.view" />, children: [{ path: '/asignaturas', ...page(async () => ({ Component: (await import('@/features/subjects/subjects-page')).SubjectsPage })) }] },
           { element: <RequirePermission permission="audit.view" />, children: [{ path: '/auditoria', ...page(async () => ({ Component: (await import('@/features/audit/audit-page')).AuditPage })) }] },

@@ -54,7 +54,7 @@ return Application::configure(basePath: dirname(__DIR__))
             return $json($e->getMessage(), 'schedule_conflict', 409, ['conflicts' => $e->conflicts]);
         });
         $exceptions->render(function (BusinessRuleException $e, Request $request) use ($json) {
-            return $json($e->getMessage(), $e->errorCode, $e->status);
+            return $json($e->getMessage(), $e->errorCode, $e->status, $e->details ? ['details' => $e->details] : []);
         });
         $exceptions->render(function (AuthorizationException|AccessDeniedHttpException $e, Request $request) use ($isApi, $json) {
             if ($isApi($request)) {

@@ -12,9 +12,11 @@ class DatabaseSeeder extends Seeder
             PermissionSeeder::class,
             InstitutionSeeder::class,
             AcademicStructureSeeder::class,
+            GradingSeeder::class,
             DemoUserSeeder::class,
             DemoAcademicSeeder::class,
             DemoScheduleSeeder::class,
+            DemoStudentsAndGradesSeeder::class,
         ]);
     }
 }

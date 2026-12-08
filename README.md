@@ -11,7 +11,7 @@ Monolito modular **Laravel 13 + MySQL 8** expuesto como API REST `/api/v1`, cons
 
 ## Estado
 
-**Horarios** (programación con validación de conflictos), **docentes, grupos, asignaturas y asignación docente** disponibles (ver `docs/06_…`).
+**Calificaciones** (planillas, cortes, cierre y solicitudes de cambio; ver `docs/08_…`), **horarios** (programación con validación de conflictos), **docentes, grupos, asignaturas y asignación docente** disponibles (ver `docs/06_…`).
 
 **Fase 1 completada:** arquitectura, autenticación web (cookie + CSRF) y móvil (token), roles y permisos con reglas anti-escalamiento, gestión de usuarios y roles, auditoría, layout responsive y dashboard extensible con datos reales. Ver `docs/04_FASE1_VALIDACION.md`.
 
@@ -101,3 +101,4 @@ Límite: 5 intentos **fallidos** por minuto por correo+IP y 20 peticiones por mi
 - `docs/05_INSTALACION_LOCAL.md`: instalación paso a paso en Windows, Mac o Linux.
 - `docs/06_MODULO_DOCENTES_GRUPOS_ASIGNATURAS.md`: docentes, grupos, asignaturas y asignación docente.
 - `docs/07_MODULO_HORARIOS.md`: programación académica, conflictos, excepciones, aulas y disponibilidad.
+- `docs/08_MODULO_CALIFICACIONES.md`: planillas de notas, actividades, cortes, cierre y solicitudes de cambio.
