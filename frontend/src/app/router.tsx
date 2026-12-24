@@ -29,6 +29,21 @@ export const routes: RouteObject[] = [
               { path: '/roles/:id', ...page(async () => ({ Component: (await import('@/features/roles/role-editor-page')).RoleEditorPage })) },
             ],
           },
+          {
+            element: <RequirePermission permission={['students.view', 'students.view_own']} />,
+            children: [
+              { path: '/estudiantes', ...page(async () => ({ Component: (await import('@/features/students/students-page')).StudentsPage })) },
+              { path: '/estudiantes/:id', ...page(async () => ({ Component: (await import('@/features/students/student-detail-page')).StudentDetailPage })) },
+            ],
+          },
+          {
+            element: <RequirePermission permission={['students.create', 'students.update']} />,
+            children: [
+              { path: '/estudiantes/nuevo', ...page(async () => ({ Component: (await import('@/features/students/student-form-page')).StudentFormPage })) },
+              { path: '/estudiantes/:id/editar', ...page(async () => ({ Component: (await import('@/features/students/student-form-page')).StudentFormPage })) },
+            ],
+          },
+          { element: <RequirePermission permission="students.import" />, children: [{ path: '/estudiantes/importar', ...page(async () => ({ Component: (await import('@/features/students/import-page')).ImportStudentsPage })) }] },
           { element: <RequirePermission permission="teachers.view" />, children: [{ path: '/docentes', ...page(async () => ({ Component: (await import('@/features/teachers/teachers-page')).TeachersPage })) }] },
           {
             element: <RequirePermission permission={['teachers.view', 'teachers.view_own']} />,

@@ -1,4 +1,4 @@
-import { BookOpen, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, NotebookPen, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import { BookOpen, Backpack, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, NotebookPen, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
 
 export interface NavItem {
   path: string
@@ -17,6 +17,7 @@ export interface NavItem {
  */
 export const NAV_ITEMS: NavItem[] = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, permissions: ['dashboard.view'], section: 'Principal' },
+  { path: '/estudiantes', label: 'Estudiantes', icon: Backpack, permissions: ['students.view', 'students.view_own'], section: 'Académico' },
   { path: '/docentes', label: 'Docentes', icon: GraduationCap, permissions: ['teachers.view'], section: 'Académico' },
   { path: '/grupos', label: 'Grupos', icon: UsersRound, permissions: ['groups.view'], section: 'Académico' },
   { path: '/horarios/general', label: 'Horario general', icon: Grid3x3, permissions: ['schedules.view'], section: 'Académico' },
@@ -39,6 +40,9 @@ export const BREADCRUMB_LABELS: Record<string, string> = {
   nuevo: 'Nuevo',
   auditoria: 'Auditoría',
   docentes: 'Docentes',
+  estudiantes: 'Estudiantes',
+  importar: 'Importar',
+  editar: 'Editar',
   grupos: 'Grupos',
   asignaturas: 'Asignaturas',
   'mi-carga': 'Mi carga académica',

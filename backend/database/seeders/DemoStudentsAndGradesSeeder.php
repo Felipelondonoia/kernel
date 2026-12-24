@@ -7,13 +7,17 @@ use App\Models\AcademicPeriod;
 use App\Models\Assessment;
 use App\Models\AssessmentPeriod;
 use App\Models\Enrollment;
+use App\Models\Guardian;
 use App\Models\Institution;
 use App\Models\Person;
 use App\Models\Student;
+use App\Models\StudentObservation;
+use App\Models\StudentProfile;
 use App\Models\StudentSubjectEnrollment;
 use App\Models\SubjectOffering;
 use App\Models\User;
 use Faker\Factory as FakerFactory;
+use Faker\Generator;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -100,6 +104,78 @@ class DemoStudentsAndGradesSeeder extends Seeder
 
         AssessmentPeriod::where('academic_period_id', $period->id)->where('sequence', '<=', 3)
             ->update(['status' => 'closed', 'closed_at' => $now, 'closed_by' => $admin]);
+
+        $this->seedFamiliesAndRecords($faker, $inst, $period->id, $admin);
+    }
+
+    /**
+     * Acudientes ficticios (documentos con prefijo 98; uno de cada diez comparte madre con el anterior,
+     * como hermanos), perfil de salud y contexto, y algunas anotaciones del observador.
+     * Vincula las cuentas demo de estudiante y acudiente al primer estudiante del 601.
+     */
+    private function seedFamiliesAndRecords(Generator $faker, int $inst, int $periodId, ?int $admin): void
+    {
+        $students = Student::with('person')->where('institution_id', $inst)->orderBy('id')->get();
+        $g = 0;
+        $previousMother = null;
+        foreach ($students as $i => $student) {
+            $last = $student->person->last_name;
+            $second = $student->person->second_last_name;
+            if ($previousMother && $i % 10 === 1) {
+                $mother = $previousMother; // hermanos: mismos apellidos y misma madre
+                $student->person->update(['last_name' => $students[$i - 1]->person->last_name, 'second_last_name' => $students[$i - 1]->person->second_last_name]);
+            } else {
+                $mother = $this->guardian($inst, ++$g, $faker->firstNameFemale(), $second, $faker);
+            }
+            $previousMother = $mother;
+            $student->guardians()->attach($mother->id, ['relationship' => 'madre', 'is_primary' => true, 'lives_with_student' => true, 'can_pick_up' => true, 'is_financial_responsible' => $i % 3 !== 0]);
+            if ($i % 3 === 0) {
+                $father = $this->guardian($inst, ++$g, $faker->firstNameMale(), $last, $faker);
+                $student->guardians()->attach($father->id, ['relationship' => 'padre', 'is_primary' => false, 'lives_with_student' => $i % 2 === 0, 'can_pick_up' => true, 'is_financial_responsible' => true]);
+            }
+            StudentProfile::create([
+                'student_id' => $student->id,
+                'blood_type' => ['O+', 'O+', 'A+', 'B+', 'O-', 'AB+'][$i % 6],
+                'health_insurer' => ['Nueva EPS', 'Sura EPS', 'Sanitas', 'Salud Total', 'Coosalud'][$i % 5],
+                'allergies' => $i % 9 === 0 ? 'Alergia a la penicilina' : null,
+                'medical_conditions' => $i % 17 === 0 ? 'Asma leve; usa inhalador' : null,
+                'socioeconomic_stratum' => [1, 2, 2, 3, 3, 4][$i % 6],
+                'sisben_group' => ['A3', 'B2', 'B5', 'C4', null][$i % 5],
+                'ethnic_group' => $i % 23 === 0 ? 'afrocolombiano' : 'ninguno',
+                'lives_with' => $i % 3 === 0 ? 'Padre y madre' : 'Madre',
+            ]);
+        }
+
+        $notes = [
+            ['positiva', 'Lideró con responsabilidad el trabajo en grupo de la feria de ciencias.', null],
+            ['academica', 'Bajo rendimiento en las últimas evaluaciones; no entrega tareas con regularidad.', 'Se acuerda plan de refuerzo y citación al acudiente.'],
+            ['convivencia', 'Uso del celular en clase después de dos llamados de atención.', 'Diálogo con el estudiante y anotación en el observador.'],
+            ['general', 'Llega tarde con frecuencia en la primera hora de clase.', 'Se informa al acudiente.'],
+        ];
+        $period = AcademicPeriod::find($periodId);
+        foreach ($students->filter(fn ($s, $i) => $i % 7 === 0)->values() as $k => $student) {
+            [$type, $text, $actions] = $notes[$k % 4];
+            StudentObservation::create([
+                'institution_id' => $inst, 'student_id' => $student->id, 'academic_period_id' => $periodId, 'type' => $type,
+                'observed_on' => $period->starts_on->copy()->addDays(20 + $k * 9)->min(now())->toDateString(),
+                'description' => $text, 'actions_taken' => $actions, 'is_confidential' => $k % 11 === 0, 'recorded_by' => $admin,
+            ]);
+        }
+
+        $first = $students->first();
+        User::where('email', 'estudiante@sige.test')->update(['person_id' => $first->person_id]);
+        User::where('email', 'acudiente@sige.test')->update(['person_id' => $first->guardians()->wherePivot('is_primary', true)->first()->person_id]);
+    }
+
+    private function guardian(int $inst, int $n, string $firstName, string $lastName, Generator $faker): Guardian
+    {
+        $person = Person::create([
+            'institution_id' => $inst, 'document_type' => 'CC', 'document_number' => '98'.str_pad((string) (30000000 + $n), 8, '0', STR_PAD_LEFT),
+            'first_name' => $firstName, 'last_name' => $lastName, 'second_last_name' => $faker->lastName(),
+            'mobile' => '300'.str_pad((string) (1000000 + $n), 7, '0', STR_PAD_LEFT), 'email' => 'acudiente'.$n.'@correo.test',
+        ]);
+
+        return Guardian::create(['institution_id' => $inst, 'person_id' => $person->id, 'occupation' => $faker->randomElement(['Comerciante', 'Docente', 'Enfermera', 'Conductor', 'Contadora', 'Independiente'])]);
     }
 
     private function normal(float $mean, float $sd): float

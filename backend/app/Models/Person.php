@@ -51,6 +51,16 @@ class Person extends Model
         return $this->hasOne(Teacher::class);
     }
 
+    public function student(): HasOne
+    {
+        return $this->hasOne(Student::class);
+    }
+
+    public function guardian(): HasOne
+    {
+        return $this->hasOne(Guardian::class);
+    }
+
     protected function fullName(): Attribute
     {
         return Attribute::get(fn () => trim(implode(' ', array_filter([

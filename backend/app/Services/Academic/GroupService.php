@@ -5,9 +5,11 @@ namespace App\Services\Academic;
 use App\Exceptions\BusinessRuleException;
 use App\Models\AcademicGroup;
 use App\Models\AcademicPeriod;
+use App\Models\StudentSubjectEnrollment;
 use App\Models\Subject;
 use App\Models\SubjectOffering;
 use App\Services\AuditLogger;
+use App\Services\Students\EnrollmentService;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -102,6 +104,8 @@ class GroupService
             }
 
             if ($created !== []) {
+                // Los estudiantes ya matriculados quedan inscritos en las nuevas asignaturas.
+                app(EnrollmentService::class)->syncGroup($group);
                 $this->audit->log('group.subjects_added', $group, [], ['subjects' => collect($created)->map(fn ($o) => $o->subject->code)->all()]);
             }
 
@@ -139,8 +143,11 @@ class GroupService
         DB::transaction(function () use ($offering) {
             $this->assignments->unassign($offering);
             $code = $offering->subject->code;
-            if ($offering->assignments()->exists()) {
+            $hasStudents = StudentSubjectEnrollment::where('subject_offering_id', $offering->id)->exists();
+            if ($offering->assignments()->exists() || $hasStudents) {
                 $offering->forceFill(['status' => 'cancelled'])->save();
+                // Las inscripciones (y sus notas) se conservan como historial.
+                StudentSubjectEnrollment::where('subject_offering_id', $offering->id)->where('status', 'active')->update(['status' => 'cancelled']);
             } else {
                 $offering->delete();
             }

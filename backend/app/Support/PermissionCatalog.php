@@ -50,6 +50,7 @@ final class PermissionCatalog
             'view' => 'Consultar estudiantes', 'view_own' => 'Consultar propios o vinculados',
             'create' => 'Registrar', 'update' => 'Editar', 'delete' => 'Inactivar',
             'import' => 'Importar desde Excel', 'export' => 'Exportar',
+            'view_sensitive' => 'Ver datos de salud y contexto socioeconómico',
         ]],
         'teachers' => ['label' => 'Docentes', 'actions' => [
             'view' => 'Consultar docentes', 'view_own' => 'Consultar perfil propio',
@@ -152,7 +153,7 @@ final class PermissionCatalog
 
             RoleName::Rector->value => array_merge($readAcademic, [
                 'dashboard.view', 'dashboard.view_institutional', 'users.view', 'audit.view',
-                'followups.view_confidential', 'announcements.create', 'announcements.update',
+                'followups.view_confidential', 'students.view_sensitive', 'announcements.create', 'announcements.update',
                 'students.export', 'teachers.export', 'enrollments.export', 'attendance.export', 'grades.export',
             ]),
 
@@ -164,13 +165,13 @@ final class PermissionCatalog
                 'teacher_attendance.create', 'teacher_attendance.update', 'teacher_attendance.export',
                 'grades.approve', 'grades.close', 'grades.publish', 'grades.export',
                 'leave_requests.approve', 'leave_requests.export',
-                'followups.create', 'followups.update', 'followups.view_confidential',
+                'followups.create', 'followups.update', 'followups.view_confidential', 'students.view_sensitive',
                 'announcements.create', 'announcements.update',
             ]),
 
             RoleName::AcademicSecretary->value => [
                 'dashboard.view', 'dashboard.view_institutional', 'users.view', 'academic_structure.view',
-                'students.view', 'students.create', 'students.update', 'students.delete', 'students.import', 'students.export',
+                'students.view', 'students.create', 'students.update', 'students.delete', 'students.import', 'students.export', 'students.view_sensitive',
                 'teachers.view', 'groups.view', 'teaching_assignments.view',
                 'enrollments.view', 'enrollments.create', 'enrollments.update', 'enrollments.delete', 'enrollments.export',
                 'schedules.view', 'attendance.view', 'grades.view', 'leave_requests.view',

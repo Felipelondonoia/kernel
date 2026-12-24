@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\MasterScheduleController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\ScheduleController;
+use App\Http\Controllers\Api\V1\StudentController;
 use App\Http\Controllers\Api\V1\SubjectController;
 use App\Http\Controllers\Api\V1\SubjectOfferingController;
 use App\Http\Controllers\Api\V1\TeacherAvailabilityController;
@@ -51,6 +52,24 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
         Route::apiResource('subjects', SubjectController::class)->except('destroy');
         Route::patch('subjects/{subject}/status', [SubjectController::class, 'updateStatus'])->name('subjects.status');
+
+        // Estudiantes (ficha única)
+        Route::get('students/group-options', [StudentController::class, 'groupOptions'])->name('students.group-options');
+        Route::get('students/guardian-lookup', [StudentController::class, 'lookupGuardian'])->name('students.guardian-lookup');
+        Route::post('students/import', [StudentController::class, 'import'])->middleware('throttle:10,1')->name('students.import');
+        Route::apiResource('students', StudentController::class)->except('destroy');
+        Route::patch('students/{student}/status', [StudentController::class, 'updateStatus'])->name('students.status');
+        Route::post('students/{student}/enrollments', [StudentController::class, 'enroll'])->name('students.enroll');
+        Route::post('students/{student}/enrollments/{enrollment}/transfer', [StudentController::class, 'transfer'])->name('students.transfer');
+        Route::post('students/{student}/enrollments/{enrollment}/withdraw', [StudentController::class, 'withdraw'])->name('students.withdraw');
+        Route::post('students/{student}/guardians', [StudentController::class, 'storeGuardian'])->name('students.guardians.store');
+        Route::put('students/{student}/guardians/{guardian}', [StudentController::class, 'updateGuardian'])->name('students.guardians.update');
+        Route::delete('students/{student}/guardians/{guardian}', [StudentController::class, 'destroyGuardian'])->name('students.guardians.destroy');
+        Route::get('students/{student}/observations', [StudentController::class, 'observations'])->name('students.observations.index');
+        Route::post('students/{student}/observations', [StudentController::class, 'storeObservation'])->name('students.observations.store');
+        Route::put('students/{student}/observations/{observation}', [StudentController::class, 'updateObservation'])->name('students.observations.update');
+        Route::get('students/{student}/grades', [StudentController::class, 'grades'])->name('students.grades');
+        Route::get('students/{student}/timeline', [StudentController::class, 'timeline'])->name('students.timeline');
 
         Route::apiResource('teachers', TeacherController::class)->except('destroy');
         Route::patch('teachers/{teacher}/status', [TeacherController::class, 'updateStatus'])->name('teachers.status');

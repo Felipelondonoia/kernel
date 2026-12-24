@@ -2,11 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\StudentObservation;
 use App\Models\User;
+use App\Policies\StudentPolicy;
 use App\Services\AuthenticationService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -21,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Las anotaciones del observador se autorizan con las reglas de la ficha del estudiante.
+        Gate::policy(StudentObservation::class, StudentPolicy::class);
+
         // Detecta N+1 y asignaciones masivas silenciosas durante el desarrollo.
         Model::shouldBeStrict(! $this->app->isProduction());
 

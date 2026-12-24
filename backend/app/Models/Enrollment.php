@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** Matrícula de un estudiante en un periodo (y su grupo). */
-#[Fillable(['institution_id', 'student_id', 'academic_period_id', 'academic_group_id', 'status', 'enrolled_at', 'withdrawn_at'])]
+#[Fillable(['institution_id', 'student_id', 'academic_period_id', 'academic_group_id', 'status', 'enrolled_at', 'withdrawn_at', 'withdrawal_reason'])]
 class Enrollment extends Model
 {
     protected function casts(): array
@@ -19,6 +19,11 @@ class Enrollment extends Model
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class)->withTrashed();
+    }
+
+    public function period(): BelongsTo
+    {
+        return $this->belongsTo(AcademicPeriod::class, 'academic_period_id');
     }
 
     public function group(): BelongsTo

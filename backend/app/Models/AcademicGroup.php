@@ -51,6 +51,11 @@ class AcademicGroup extends Model
         return $this->belongsTo(Teacher::class, 'homeroom_teacher_id');
     }
 
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class, 'academic_group_id');
+    }
+
     public function offerings(): HasMany
     {
         return $this->hasMany(SubjectOffering::class);
