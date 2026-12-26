@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\GradingController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\MasterScheduleController;
 use App\Http\Controllers\Api\V1\PermissionController;
+use App\Http\Controllers\Api\V1\PlanningController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\StudentController;
@@ -150,6 +151,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
         // Documentos y certificados
         // Comunicar
+        Route::get('planning', [PlanningController::class, 'overview'])->name('planning.overview');
+        Route::get('planning/{offering}/{assessmentPeriod}', [PlanningController::class, 'show'])->whereNumber(['offering', 'assessmentPeriod'])->name('planning.show');
+        Route::post('planning/{offering}/{assessmentPeriod}', [PlanningController::class, 'store'])->whereNumber(['offering', 'assessmentPeriod'])->name('planning.store');
+        Route::get('planning/{offering}/{assessmentPeriod}/sources', [PlanningController::class, 'sources'])->whereNumber(['offering', 'assessmentPeriod'])->name('planning.sources');
+        Route::put('lesson-plans/{plan}', [PlanningController::class, 'update'])->name('lesson_plans.update');
+        Route::post('lesson-plans/{plan}/submit', [PlanningController::class, 'submit'])->name('lesson_plans.submit');
+        Route::post('lesson-plans/{plan}/withdraw', [PlanningController::class, 'withdraw'])->name('lesson_plans.withdraw');
+        Route::post('lesson-plans/{plan}/review', [PlanningController::class, 'review'])->name('lesson_plans.review');
         Route::get('communication/counters', [CommunicationController::class, 'counters'])->name('communication.counters');
         Route::get('communication/options', [CommunicationController::class, 'options'])->name('communication.options');
         Route::get('notifications', [CommunicationController::class, 'notifications'])->name('notifications.index');

@@ -8,17 +8,19 @@ use App\Models\AssessmentPeriod;
 use App\Models\SubjectOffering;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\Planning\LessonPlanService;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 /** Actividades evaluativas: sus porcentajes dentro de un corte no pueden superar el 100 %. */
 class AssessmentService
 {
-    public const FIELDS = ['title', 'category', 'weight', 'due_date'];
+    public const FIELDS = ['title', 'description', 'category', 'weight', 'due_date', 'lesson_plan_unit_id'];
 
     public function __construct(
         private readonly GradebookService $gradebook,
         private readonly AuditLogger $audit,
+        private readonly LessonPlanService $plans,
     ) {}
 
     /** @param array<string, mixed> $data */
@@ -27,6 +29,7 @@ class AssessmentService
         $this->gradebook->assertCanEdit($user, $offering);
         $this->gradebook->assertSamePeriod($offering, $period);
         $this->gradebook->assertOpen($offering, $period);
+        $this->plans->assertUnitFits(isset($data['lesson_plan_unit_id']) ? (int) $data['lesson_plan_unit_id'] : null, $offering->id, $period->id);
 
         return DB::transaction(function () use ($user, $offering, $period, $data) {
             SubjectOffering::whereKey($offering->id)->lockForUpdate()->first();
@@ -49,6 +52,9 @@ class AssessmentService
         $assessment->loadMissing(['offering', 'assessmentPeriod']);
         $this->gradebook->assertCanEdit($user, $assessment->offering);
         $this->gradebook->assertOpen($assessment->offering, $assessment->assessmentPeriod);
+        if (array_key_exists('lesson_plan_unit_id', $data)) {
+            $this->plans->assertUnitFits($data['lesson_plan_unit_id'] !== null ? (int) $data['lesson_plan_unit_id'] : null, $assessment->subject_offering_id, $assessment->assessment_period_id);
+        }
 
         return DB::transaction(function () use ($assessment, $data) {
             SubjectOffering::whereKey($assessment->subject_offering_id)->lockForUpdate()->first();

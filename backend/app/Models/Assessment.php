@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /** Actividad evaluativa de una asignatura en un corte, con su porcentaje dentro del corte. */
-#[Fillable(['institution_id', 'subject_offering_id', 'assessment_period_id', 'title', 'category', 'weight', 'due_date', 'position', 'created_by'])]
+#[Fillable(['institution_id', 'subject_offering_id', 'assessment_period_id', 'lesson_plan_unit_id', 'title', 'description', 'category', 'weight', 'due_date', 'position', 'created_by'])]
 class Assessment extends Model
 {
     use SoftDeletes;
@@ -29,6 +29,11 @@ class Assessment extends Model
     public function assessmentPeriod(): BelongsTo
     {
         return $this->belongsTo(AssessmentPeriod::class);
+    }
+
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(LessonPlanUnit::class, 'lesson_plan_unit_id');
     }
 
     public function grades(): HasMany

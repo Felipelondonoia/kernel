@@ -19,6 +19,7 @@ use App\Services\AuditLogger;
 use App\Services\Communication\NotificationService;
 use App\Services\Grading\AssessmentService;
 use App\Services\Grading\GradebookService;
+use App\Services\Planning\LessonPlanService;
 use App\Services\Students\StudentService;
 use App\Support\InstitutionContext;
 use Carbon\CarbonImmutable;
@@ -46,6 +47,7 @@ class ClassSessionService
         private readonly AssessmentService $assessments,
         private readonly StudentService $studentService,
         private readonly NotificationService $notifications,
+        private readonly LessonPlanService $plans,
     ) {}
 
     public function today(int $institutionId): CarbonImmutable
@@ -306,6 +308,8 @@ class ClassSessionService
             'diary' => $session->diary,
             'homework' => $session->homework,
             'homework_due_on' => $session->homework_due_on?->toDateString(),
+            'planned_units' => $this->plans->unitsOn($session->subject_offering_id, $session->session_date->toDateString())
+                ->map(fn ($u) => ['id' => $u->id, 'title' => $u->title, 'topics' => $u->topics])->values(),
             'assessment' => $session->assessment ? ['id' => $session->assessment->id, 'title' => $session->assessment->title,
                 'weight' => (float) $session->assessment->weight, 'deleted' => $session->assessment->trashed()] : null,
             'students' => $roster->map(fn ($r) => [

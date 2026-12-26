@@ -78,6 +78,8 @@ export interface ClassSessionDetail {
   diary: string | null
   homework: string | null
   homework_due_on: string | null
+  /** Unidades del plan del corte que cubren la fecha de la clase (módulo Planear). */
+  planned_units?: { id: number; title: string; topics: string | null }[]
   assessment: { id: number; title: string; weight: number; deleted: boolean } | null
   students: SessionStudent[]
   note_types: { value: string; label: string; tone: NoteTone }[]

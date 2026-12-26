@@ -292,16 +292,19 @@ class GradingController extends Controller
             'category' => ['nullable', Rule::in(array_keys(Assessment::CATEGORIES))],
             'weight' => [$req, 'numeric', 'min:1', 'max:100'],
             'due_date' => ['nullable', 'date'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'lesson_plan_unit_id' => ['nullable', 'integer'],
         ];
     }
 
     private function assessmentAttributes(): array
     {
-        return ['title' => 'el nombre de la actividad', 'weight' => 'el porcentaje', 'category' => 'la categoría', 'due_date' => 'la fecha'];
+        return ['title' => 'el nombre de la actividad', 'weight' => 'el porcentaje', 'category' => 'la categoría', 'due_date' => 'la fecha', 'description' => 'la descripción', 'lesson_plan_unit_id' => 'la unidad'];
     }
 
     private function assessmentInfo(Assessment $a): array
     {
-        return ['id' => $a->id, 'title' => $a->title, 'category' => $a->category, 'weight' => (float) $a->weight, 'due_date' => $a->due_date?->toDateString(), 'position' => $a->position];
+        return ['id' => $a->id, 'title' => $a->title, 'category' => $a->category, 'weight' => (float) $a->weight, 'due_date' => $a->due_date?->toDateString(), 'position' => $a->position,
+            'description' => $a->description, 'lesson_plan_unit_id' => $a->lesson_plan_unit_id];
     }
 }

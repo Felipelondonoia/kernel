@@ -121,6 +121,11 @@ final class PermissionCatalog
             'send' => 'Enviar y recibir mensajes entre familias e institución',
             'contact_any' => 'Escribir a las familias de cualquier estudiante',
         ]],
+        'planning' => ['label' => 'Planeación', 'actions' => [
+            'view' => 'Consultar todas las planeaciones y su avance',
+            'create' => 'Planear las asignaturas que tiene asignadas',
+            'review' => 'Aprobar o devolver planeaciones',
+        ]],
         'reports' => ['label' => 'Reportes', 'actions' => [
             'view' => 'Consultar reportes', 'export' => 'Descargar reportes',
         ]],
@@ -172,7 +177,7 @@ final class PermissionCatalog
                 'dashboard.view', 'dashboard.view_institutional', 'users.view', 'audit.view',
                 'followups.view_confidential', 'students.view_sensitive', 'announcements.create', 'announcements.update',
                 'messages.send', 'messages.contact_any',
-                'coexistence.view', 'documents.view', 'documents.issue', 'documents.revoke',
+                'coexistence.view', 'documents.view', 'documents.issue', 'documents.revoke', 'planning.view', 'planning.review',
                 'students.export', 'teachers.export', 'enrollments.export', 'attendance.export', 'grades.export',
             ]),
 
@@ -187,7 +192,7 @@ final class PermissionCatalog
                 'followups.create', 'followups.update', 'followups.view_confidential', 'students.view_sensitive',
                 'announcements.create', 'announcements.update', 'messages.send', 'messages.contact_any',
                 'coexistence.view', 'coexistence.create', 'coexistence.manage',
-                'documents.view', 'documents.issue', 'documents.comment',
+                'documents.view', 'documents.issue', 'documents.comment', 'planning.view', 'planning.review',
             ]),
 
             RoleName::AcademicSecretary->value => [
@@ -207,7 +212,7 @@ final class PermissionCatalog
                 'activities.delete', 'leave_requests.view_own', 'leave_requests.create',
                 'followups.view_own', 'followups.create', 'announcements.view', 'reports.view',
                 'coexistence.view_own', 'coexistence.create', 'documents.comment',
-                'announcements.create_own', 'messages.send',
+                'announcements.create_own', 'messages.send', 'planning.create',
             ],
 
             RoleName::Student->value => [

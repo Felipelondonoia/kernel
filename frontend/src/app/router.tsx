@@ -77,6 +77,14 @@ export const routes: RouteObject[] = [
               { path: '/calificaciones/:id', ...page(async () => ({ Component: (await import('@/features/grades/gradebook-page')).GradebookPage })) },
             ],
           },
+          {
+            element: <RequirePermission permission={['planning.view', 'planning.create']} />,
+            children: [
+              { path: '/planeacion', ...page(async () => ({ Component: (await import('@/features/planning/planning-page')).PlanningPage })) },
+              { path: '/planeacion/:offeringId', element: <Navigate to="/planeacion" replace /> },
+              { path: '/planeacion/:offeringId/:periodId', ...page(async () => ({ Component: (await import('@/features/planning/plan-page')).PlanPage })) },
+            ],
+          },
           { element: <RequirePermission permission={['grades.close', 'academic_structure.update']} />, children: [{ path: '/calificaciones/cortes', ...page(async () => ({ Component: (await import('@/features/grades/grading-periods-page')).GradingPeriodsPage })) }] },
           { element: <RequirePermission permission={['grades.approve', 'grades.create']} />, children: [{ path: '/calificaciones/solicitudes', ...page(async () => ({ Component: (await import('@/features/grades/change-requests-page')).ChangeRequestsPage })) }] },
           {

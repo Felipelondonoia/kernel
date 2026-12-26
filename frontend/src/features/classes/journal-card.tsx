@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { ExternalLink, Loader2, NotebookPen } from 'lucide-react'
+import { ExternalLink, Loader2, NotebookPen, Route } from 'lucide-react'
 import { toast } from 'sonner'
 import { FormField } from '@/components/common/form-field'
 import { Button } from '@/components/ui/button'
@@ -48,6 +48,22 @@ export function JournalCard({ session: s }: { session: ClassSessionDetail }) {
           <FormField id="j-topic" label="Tema de la clase" error={errors.topic?.[0]}>
             <Input id="j-topic" value={v.topic} onChange={set('topic')} readOnly={readOnly} maxLength={255} />
           </FormField>
+          {(s.planned_units?.length ?? 0) > 0 && (
+            <div className="bg-muted/50 rounded-lg border p-2.5 text-sm" aria-label="Tema planeado">
+              <p className="text-muted-foreground flex items-center gap-1.5 text-xs"><Route className="size-3.5" /> Según la planeación de esta semana</p>
+              {s.planned_units!.map((u) => (
+                <div key={u.id} className="mt-1.5 flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-medium">{u.title}</div>
+                    {u.topics && <div className="text-muted-foreground text-xs">{u.topics}</div>}
+                  </div>
+                  {!readOnly && v.topic !== u.title && (
+                    <Button type="button" size="sm" variant="outline" className="h-7 shrink-0 text-xs" onClick={() => setV((o) => ({ ...o, topic: u.title }))}>Usar como tema</Button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
           <FormField id="j-diary" label="Diario de campo" error={errors.diary?.[0]}>
             <Textarea id="j-diary" rows={4} value={v.diary} onChange={set('diary')} readOnly={readOnly} placeholder="Cómo se desarrolló la clase, ajustes, observaciones del grupo…" />
           </FormField>

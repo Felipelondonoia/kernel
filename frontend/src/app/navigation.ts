@@ -1,4 +1,4 @@
-import { CalendarCheck2, CalendarRange, Megaphone, MessagesSquare, FileBadge, HeartHandshake, Inbox, BookOpen, Backpack, ClipboardCheck, Presentation, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, NotebookPen, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import { CalendarCheck2, Route as RouteIcon, CalendarRange, Megaphone, MessagesSquare, FileBadge, HeartHandshake, Inbox, BookOpen, Backpack, ClipboardCheck, Presentation, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, NotebookPen, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
 
 export interface NavItem {
   path: string
@@ -29,6 +29,7 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/grupos', label: 'Grupos', icon: UsersRound, permissions: ['groups.view'], section: 'Académico' },
   { path: '/horarios/general', label: 'Horario general', icon: Grid3x3, permissions: ['schedules.view'], section: 'Académico' },
   { path: '/horarios', label: 'Horarios', icon: CalendarDays, permissions: ['schedules.view'], section: 'Académico' },
+  { path: '/planeacion', label: 'Planeación', icon: RouteIcon, permissions: ['planning.view', 'planning.create'], section: 'Académico' },
   { path: '/calificaciones', label: 'Calificaciones', icon: NotebookPen, permissions: ['grades.view', 'grades.create'], section: 'Académico' },
   { path: '/asistencia', label: 'Asistencia', icon: ClipboardCheck, permissions: ['attendance.view'], section: 'Académico' },
   { path: '/convivencia', label: 'Convivencia', icon: HeartHandshake, permissions: ['coexistence.view', 'coexistence.view_own', 'coexistence.create'], section: 'Académico' },
@@ -62,6 +63,7 @@ export const BREADCRUMB_LABELS: Record<string, string> = {
   'mi-horario': 'Mi horario',
   aulas: 'Aulas y espacios',
   calificaciones: 'Calificaciones',
+  planeacion: 'Planeación',
   cortes: 'Cortes y cierre',
   solicitudes: 'Solicitudes de cambio',
   'mis-clases': 'Mis clases',
