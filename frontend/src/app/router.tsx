@@ -76,6 +76,15 @@ export const routes: RouteObject[] = [
           },
           { element: <RequirePermission permission={['grades.close', 'academic_structure.update']} />, children: [{ path: '/calificaciones/cortes', ...page(async () => ({ Component: (await import('@/features/grades/grading-periods-page')).GradingPeriodsPage })) }] },
           { element: <RequirePermission permission={['grades.approve', 'grades.create']} />, children: [{ path: '/calificaciones/solicitudes', ...page(async () => ({ Component: (await import('@/features/grades/change-requests-page')).ChangeRequestsPage })) }] },
+          {
+            element: <RequirePermission permission={['attendance.create', 'attendance.view']} />,
+            children: [
+              { path: '/mis-clases', ...page(async () => ({ Component: (await import('@/features/classes/my-day-page')).MyDayPage })) },
+              { path: '/mis-clases/clase', element: <Navigate to="/mis-clases" replace /> },
+              { path: '/mis-clases/clase/:id', ...page(async () => ({ Component: (await import('@/features/classes/class-session-page')).ClassSessionPage })) },
+            ],
+          },
+          { element: <RequirePermission permission="attendance.view" />, children: [{ path: '/asistencia', ...page(async () => ({ Component: (await import('@/features/classes/attendance-overview-page')).AttendanceOverviewPage })) }] },
           { element: <RequirePermission permission="academic_structure.view" />, children: [{ path: '/aulas', ...page(async () => ({ Component: (await import('@/features/classrooms/classrooms-page')).ClassroomsPage })) }] },
           { element: <RequirePermission permission="academic_structure.view" />, children: [{ path: '/asignaturas', ...page(async () => ({ Component: (await import('@/features/subjects/subjects-page')).SubjectsPage })) }] },
           { element: <RequirePermission permission="audit.view" />, children: [{ path: '/auditoria', ...page(async () => ({ Component: (await import('@/features/audit/audit-page')).AuditPage })) }] },

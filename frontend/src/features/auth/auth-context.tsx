@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, onUnauthorized } from '@/lib/api'
+import { clearSessionCache } from '@/features/classes/offline'
 import * as authApi from './api'
 import { AuthContext, ME_QUERY_KEY } from './use-auth'
 
@@ -27,6 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       onUnauthorized(() => {
         queryClient.setQueryData(ME_QUERY_KEY, null)
         queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'auth' })
+      clearSessionCache()
       }),
     [queryClient],
   )
@@ -61,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // conservaría el usuario anterior. Se anula el perfil y se descartan los demás datos.
       queryClient.setQueryData(ME_QUERY_KEY, null)
       queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'auth' })
+      clearSessionCache()
     }
   }, [queryClient])
 

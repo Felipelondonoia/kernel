@@ -4,7 +4,9 @@ namespace App\Services\Students;
 
 use App\Models\Assessment;
 use App\Models\AssessmentPeriod;
+use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
+use App\Models\ClassSessionNote;
 use App\Models\Enrollment;
 use App\Models\Grade;
 use App\Models\GradingScale;
@@ -103,6 +105,19 @@ class StudentRecordService
                 }
                 $items[] = ['date' => $o->observed_on->toDateString().'T12:00:00', 'kind' => 'observation', 'event' => 'observation.'.$o->type,
                     'title' => 'Observación '.mb_strtolower(StudentObservation::TYPES[$o->type]), 'detail' => mb_strimwidth($o->description, 0, 180, '…'), 'actor' => $o->author?->name];
+            }
+        }
+        if ($viewer->canAny(['attendance.view', 'attendance.view_own'])) {
+            $records = AttendanceRecord::with('session.offering.subject:id,name', 'session.teacher.person')
+                ->where('student_id', $student->id)->whereIn('status', ['absent', 'late', 'excused'])->latest('id')->limit(100)->get();
+            foreach ($records as $r) {
+                $items[] = ['date' => $r->session->session_date->toDateString().'T'.$r->session->start_time, 'kind' => 'attendance', 'event' => 'attendance.'.$r->status,
+                    'title' => AttendanceRecord::STATUSES[$r->status].' en '.$r->session->offering->subject->name, 'detail' => $r->note, 'actor' => $r->session->teacher?->person?->full_name];
+            }
+            $notes = ClassSessionNote::with('session.offering.subject:id,name', 'author:id,name')->where('student_id', $student->id)->latest('id')->limit(100)->get();
+            foreach ($notes as $n) {
+                $items[] = ['date' => $n->session->session_date->toDateString().'T'.$n->session->start_time, 'kind' => 'class_note', 'event' => 'class_note.'.$n->type,
+                    'title' => $n->label().' en '.$n->session->offering->subject->name, 'detail' => $n->description, 'actor' => $n->author?->name];
             }
         }
         usort($items, fn ($a, $b) => strcmp($b['date'], $a['date']));

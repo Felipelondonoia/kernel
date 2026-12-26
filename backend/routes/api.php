@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AcademicCatalogController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClassroomController;
+use App\Http\Controllers\Api\V1\ClassSessionController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\GradingController;
 use App\Http\Controllers\Api\V1\GroupController;
@@ -109,6 +110,17 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('grade-change-requests', [GradingController::class, 'changeRequests'])->name('grade-change-requests.index');
         Route::post('grade-change-requests', [GradingController::class, 'storeChangeRequest'])->name('grade-change-requests.store');
         Route::post('grade-change-requests/{gradeChangeRequest}/{decision}', [GradingController::class, 'reviewChangeRequest'])->whereIn('decision', ['approve', 'reject'])->name('grade-change-requests.review');
+
+        // Mis clases (modo clase)
+        Route::get('my-day', [ClassSessionController::class, 'myDay'])->name('my-day');
+        Route::get('attendance/overview', [ClassSessionController::class, 'overview'])->name('attendance.overview');
+        Route::post('class-sessions', [ClassSessionController::class, 'open'])->name('class-sessions.open');
+        Route::get('class-sessions/{classSession}', [ClassSessionController::class, 'show'])->name('class-sessions.show');
+        Route::put('class-sessions/{classSession}/attendance', [ClassSessionController::class, 'saveAttendance'])->name('class-sessions.attendance');
+        Route::put('class-sessions/{classSession}/journal', [ClassSessionController::class, 'saveJournal'])->name('class-sessions.journal');
+        Route::post('class-sessions/{classSession}/notes', [ClassSessionController::class, 'storeNote'])->name('class-sessions.notes.store');
+        Route::delete('class-session-notes/{classSessionNote}', [ClassSessionController::class, 'destroyNote'])->name('class-session-notes.destroy');
+        Route::get('students/{student}/attendance', [ClassSessionController::class, 'student'])->name('students.attendance');
 
         Route::get('schedules/master', MasterScheduleController::class)->name('schedules.master');
         Route::post('schedules/check', [ScheduleController::class, 'check'])->name('schedules.check');
