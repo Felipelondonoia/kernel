@@ -49,6 +49,8 @@ export interface SessionNote {
   author: string | null
   created_at: string
   can_delete: boolean
+  /** Caso de convivencia abierto desde esta novedad. */
+  case?: { id: number; code: string } | null
   /** Solo en novedades aún no sincronizadas. */
   pending?: boolean
 }

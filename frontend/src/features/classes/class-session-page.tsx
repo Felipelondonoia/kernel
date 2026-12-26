@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, CheckCheck, DoorOpen, Lock, Mic, MicOff, Plus, Save, Sparkles, Trash2 } from 'lucide-react'
+import { ArrowLeft, CheckCheck, DoorOpen, Lock, Mic, MicOff, Plus, Save, Sparkles, Trash2, HeartHandshake } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/features/auth/use-auth'
 import { useBreadcrumbLabel } from '@/components/layout/breadcrumb-context'
@@ -185,6 +185,15 @@ function ClassSession({ session: s, stale }: { session: ClassSessionDetail; stal
                             <span key={`${n.id}-${i}`} title={[n.description, n.in_observer ? 'Registrada en el observador' : null, n.pending ? 'Por sincronizar' : null].filter(Boolean).join(' · ')}
                               className={cn('bg-background inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px]', TONE_STYLES[n.tone], n.pending && 'border-dashed')}>
                               {n.label}{n.in_observer && ' · observador'}
+                              {n.case ? (
+                                <Link to={`/convivencia/${n.case.id}`} className="underline" title="Caso de convivencia">{n.case.code}</Link>
+                              ) : (
+                                n.tone === 'negative' && !n.pending && n.id > 0 && can('coexistence.create') && (
+                                  <Link to={`/convivencia/nuevo?nota=${n.id}&estudiante=${st.student.id}`} aria-label={`Abrir caso de convivencia por ${n.label}`} title="Abrir caso de convivencia">
+                                    <HeartHandshake className="size-3" />
+                                  </Link>
+                                )
+                              )}
                               {n.can_delete && (
                                 <button type="button" aria-label={`Borrar novedad ${n.label}`} onClick={() => removeNote.mutate(n.id, { onError: (e) => toast.error(e.message) })}>
                                   <Trash2 className="size-3" />

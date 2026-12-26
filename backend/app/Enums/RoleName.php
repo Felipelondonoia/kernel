@@ -16,6 +16,7 @@ enum RoleName: string
     case Student = 'estudiante';
     case Guardian = 'acudiente';
     case AdministrativeStaff = 'personal_administrativo';
+    case SchoolCounselor = 'orientador';
 
     public function label(): string
     {
@@ -29,6 +30,7 @@ enum RoleName: string
             self::Student => 'Estudiante',
             self::Guardian => 'Acudiente',
             self::AdministrativeStaff => 'Personal administrativo',
+            self::SchoolCounselor => 'Orientación escolar',
         };
     }
 }

@@ -286,7 +286,7 @@ class ClassSessionService
         $this->assertCanView($user, $session);
         $day = CarbonImmutable::parse($session->session_date->toDateString());
         $records = $session->attendance()->get()->keyBy('student_subject_enrollment_id');
-        $notes = $session->notes()->with('author:id,name')->orderBy('id')->get()->groupBy('student_id');
+        $notes = $session->notes()->with(['author:id,name', 'coexistenceCase:id,class_session_note_id,code'])->orderBy('id')->get()->groupBy('student_id');
         $roster = $this->roster($session, $records);
         $corte = $this->corteFor($session->offering, $day);
         $canRecord = $this->canRecord($user, $session);
@@ -524,7 +524,8 @@ class ClassSessionService
             'id' => $n->id, 'type' => $n->type, 'label' => $n->label(), 'tone' => ClassSessionNote::TYPES[$n->type][1] ?? 'neutral',
             'description' => $n->description, 'in_observer' => $n->student_observation_id !== null,
             'author' => $n->author?->name, 'created_at' => $n->created_at->toIso8601String(),
-            'can_delete' => $canRecord && $n->recorded_by === $user->id,
+            'can_delete' => $canRecord && $n->recorded_by === $user->id && ! ($n->relationLoaded('coexistenceCase') && $n->coexistenceCase),
+            'case' => $n->relationLoaded('coexistenceCase') && $n->coexistenceCase ? ['id' => $n->coexistenceCase->id, 'code' => $n->coexistenceCase->code] : null,
         ];
     }
 

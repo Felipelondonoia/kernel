@@ -85,6 +85,15 @@ export const routes: RouteObject[] = [
             ],
           },
           { element: <RequirePermission permission="attendance.view" />, children: [{ path: '/asistencia', ...page(async () => ({ Component: (await import('@/features/classes/attendance-overview-page')).AttendanceOverviewPage })) }] },
+          {
+            element: <RequirePermission permission={['coexistence.view', 'coexistence.view_own', 'coexistence.create']} />,
+            children: [
+              { path: '/convivencia', ...page(async () => ({ Component: (await import('@/features/coexistence/cases-page')).CasesPage })) },
+              { path: '/convivencia/:id', ...page(async () => ({ Component: (await import('@/features/coexistence/case-detail-page')).CaseDetailPage })) },
+            ],
+          },
+          { element: <RequirePermission permission="coexistence.create" />, children: [{ path: '/convivencia/nuevo', ...page(async () => ({ Component: (await import('@/features/coexistence/new-case-page')).NewCasePage })) }] },
+          { element: <RequirePermission permission="coexistence.referrals" />, children: [{ path: '/convivencia/remisiones', ...page(async () => ({ Component: (await import('@/features/coexistence/referrals-page')).ReferralsPage })) }] },
           { element: <RequirePermission permission="academic_structure.view" />, children: [{ path: '/aulas', ...page(async () => ({ Component: (await import('@/features/classrooms/classrooms-page')).ClassroomsPage })) }] },
           { element: <RequirePermission permission="academic_structure.view" />, children: [{ path: '/asignaturas', ...page(async () => ({ Component: (await import('@/features/subjects/subjects-page')).SubjectsPage })) }] },
           { element: <RequirePermission permission="audit.view" />, children: [{ path: '/auditoria', ...page(async () => ({ Component: (await import('@/features/audit/audit-page')).AuditPage })) }] },

@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClassroomController;
 use App\Http\Controllers\Api\V1\ClassSessionController;
+use App\Http\Controllers\Api\V1\CoexistenceController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\GradingController;
 use App\Http\Controllers\Api\V1\GroupController;
@@ -121,6 +122,25 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('class-sessions/{classSession}/notes', [ClassSessionController::class, 'storeNote'])->name('class-sessions.notes.store');
         Route::delete('class-session-notes/{classSessionNote}', [ClassSessionController::class, 'destroyNote'])->name('class-session-notes.destroy');
         Route::get('students/{student}/attendance', [ClassSessionController::class, 'student'])->name('students.attendance');
+
+        // Convivencia escolar (Ley 1620)
+        Route::get('coexistence/options', [CoexistenceController::class, 'options'])->name('coexistence.options');
+        Route::get('coexistence/referrals', [CoexistenceController::class, 'referrals'])->name('coexistence.referrals');
+        Route::get('coexistence/cases', [CoexistenceController::class, 'index'])->name('coexistence.cases.index');
+        Route::post('coexistence/cases', [CoexistenceController::class, 'store'])->name('coexistence.cases.store');
+        Route::get('coexistence/cases/{coexistenceCase}', [CoexistenceController::class, 'show'])->name('coexistence.cases.show');
+        Route::patch('coexistence/cases/{coexistenceCase}', [CoexistenceController::class, 'update'])->name('coexistence.cases.update');
+        Route::post('coexistence/cases/{coexistenceCase}/entries', [CoexistenceController::class, 'storeEntry'])->name('coexistence.entries.store');
+        Route::post('coexistence/cases/{coexistenceCase}/citations', [CoexistenceController::class, 'storeCitation'])->name('coexistence.citations.store');
+        Route::post('coexistence/cases/{coexistenceCase}/commitments', [CoexistenceController::class, 'storeCommitment'])->name('coexistence.commitments.store');
+        Route::post('coexistence/cases/{coexistenceCase}/referrals', [CoexistenceController::class, 'storeReferral'])->name('coexistence.referrals.store');
+        Route::post('coexistence/cases/{coexistenceCase}/close', [CoexistenceController::class, 'close'])->name('coexistence.cases.close');
+        Route::post('coexistence/cases/{coexistenceCase}/reopen', [CoexistenceController::class, 'reopen'])->name('coexistence.cases.reopen');
+        Route::patch('coexistence/steps/{coexistenceCaseStep}', [CoexistenceController::class, 'updateStep'])->name('coexistence.steps.update');
+        Route::patch('coexistence/citations/{coexistenceCitation}', [CoexistenceController::class, 'updateCitation'])->name('coexistence.citations.update');
+        Route::patch('coexistence/commitments/{coexistenceCommitment}', [CoexistenceController::class, 'reviewCommitment'])->name('coexistence.commitments.update');
+        Route::patch('coexistence/referrals/{coexistenceReferral}', [CoexistenceController::class, 'updateReferral'])->name('coexistence.referrals.update');
+        Route::get('students/{student}/coexistence', [CoexistenceController::class, 'student'])->name('students.coexistence');
 
         Route::get('schedules/master', MasterScheduleController::class)->name('schedules.master');
         Route::post('schedules/check', [ScheduleController::class, 'check'])->name('schedules.check');

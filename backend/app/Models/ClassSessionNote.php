@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Novedad de un estudiante durante una clase («sin tarea», «buena participación»…). */
 #[Fillable(['institution_id', 'class_session_id', 'student_id', 'type', 'description', 'student_observation_id', 'client_uuid', 'recorded_by'])]
@@ -34,6 +35,12 @@ class ClassSessionNote extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    /** Caso de convivencia abierto a partir de esta novedad. */
+    public function coexistenceCase(): HasOne
+    {
+        return $this->hasOne(CoexistenceCase::class, 'class_session_note_id');
     }
 
     public function label(): string

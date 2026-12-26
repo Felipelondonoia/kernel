@@ -27,11 +27,11 @@ class RoleManagementTest extends TestCase
         $this->actingAsRole(RoleName::SuperAdmin);
 
         $this->postJson('/api/v1/roles', [
-            'display_name' => 'Orientación Escolar',
-            'description' => 'Psicoorientación',
+            'display_name' => 'Enfermería Escolar',
+            'description' => 'Primeros auxilios',
             'permissions' => ['followups.view', 'followups.create'],
         ])->assertCreated()
-            ->assertJsonPath('data.name', 'orientacion_escolar')
+            ->assertJsonPath('data.name', 'enfermeria_escolar')
             ->assertJsonPath('data.is_system', false)
             ->assertJsonPath('data.permissions', ['followups.create', 'followups.view']);
 

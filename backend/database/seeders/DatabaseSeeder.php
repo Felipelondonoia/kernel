@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             DemoScheduleSeeder::class,
             DemoStudentsAndGradesSeeder::class,
             DemoClassSessionsSeeder::class,
+            DemoCoexistenceSeeder::class,
         ]);
     }
 }

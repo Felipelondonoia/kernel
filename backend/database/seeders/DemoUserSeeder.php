@@ -24,6 +24,7 @@ class DemoUserSeeder extends Seeder
         RoleName::Student->value => ['estudiante@sige.test', 'Estudiante Demo'],
         RoleName::Guardian->value => ['acudiente@sige.test', 'Acudiente Demo'],
         RoleName::AdministrativeStaff->value => ['administrativo@sige.test', 'Personal Administrativo Demo'],
+        RoleName::SchoolCounselor->value => ['orientacion@sige.test', 'Orientación Escolar Demo'],
     ];
 
     public function run(): void
