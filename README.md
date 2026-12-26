@@ -11,7 +11,7 @@ Monolito modular **Laravel 13 + MySQL 8** expuesto como API REST `/api/v1`, cons
 
 ## Estado
 
-**Convivencia** (casos con la ruta de atención de la Ley 1620, descargos, citaciones, compromisos, remisiones a orientación y vista para familias; ver `docs/11_…`), **Mis clases** («Mi día», asistencia en un toque, novedades por frase o voz, diario, tarea y modo sin conexión; ver `docs/10_…`), **estudiantes** (ficha única con acudientes, matrícula, notas, observador, línea de tiempo e importación CSV; ver `docs/09_…`), **calificaciones** (planillas, cortes, cierre y solicitudes de cambio; ver `docs/08_…`), **horarios** (programación con validación de conflictos), **docentes, grupos, asignaturas y asignación docente** disponibles (ver `docs/06_…`).
+**Documentos y certificados** (boletines de periodo en PDF, constancias y certificados de notas con código QR verificable y registro con anulación; ver `docs/12_…`), **Convivencia** (casos con la ruta de atención de la Ley 1620, descargos, citaciones, compromisos, remisiones a orientación y vista para familias; ver `docs/11_…`), **Mis clases** («Mi día», asistencia en un toque, novedades por frase o voz, diario, tarea y modo sin conexión; ver `docs/10_…`), **estudiantes** (ficha única con acudientes, matrícula, notas, observador, línea de tiempo e importación CSV; ver `docs/09_…`), **calificaciones** (planillas, cortes, cierre y solicitudes de cambio; ver `docs/08_…`), **horarios** (programación con validación de conflictos), **docentes, grupos, asignaturas y asignación docente** disponibles (ver `docs/06_…`).
 
 **Fase 1 completada:** arquitectura, autenticación web (cookie + CSRF) y móvil (token), roles y permisos con reglas anti-escalamiento, gestión de usuarios y roles, auditoría, layout responsive y dashboard extensible con datos reales. Ver `docs/04_FASE1_VALIDACION.md`.
 
@@ -105,3 +105,4 @@ Límite: 5 intentos **fallidos** por minuto por correo+IP y 20 peticiones por mi
 - `docs/09_MODULO_ESTUDIANTES.md`: ficha única, acudientes, matrícula, observador, privacidad e importación CSV.
 - `docs/10_MODULO_MIS_CLASES.md`: «Mi día», asistencia, novedades, diario y tarea, modo sin conexión y corrección por coordinación.
 - `docs/11_MODULO_CONVIVENCIA.md`: casos de convivencia, ruta de atención (tipos I, II y III), remisiones a orientación y privacidad por rol.
+- `docs/12_MODULO_DOCUMENTOS.md`: boletines, constancias y certificados en PDF, verificación pública por QR, registro y anulación.

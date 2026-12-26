@@ -27,7 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () =>
       onUnauthorized(() => {
         queryClient.setQueryData(ME_QUERY_KEY, null)
-        queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'auth' })
+        queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'auth' && q.queryKey[0] !== 'public' })
       clearSessionCache()
       }),
     [queryClient],
@@ -62,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // No usar queryClient.clear(): eliminaría la consulta que observa este proveedor y la UI
       // conservaría el usuario anterior. Se anula el perfil y se descartan los demás datos.
       queryClient.setQueryData(ME_QUERY_KEY, null)
-      queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'auth' })
+      queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'auth' && q.queryKey[0] !== 'public' })
       clearSessionCache()
     }
   }, [queryClient])

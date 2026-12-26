@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 import { useCases } from './api'
 import { CaseStatusBadge, TypeBadge } from './badges'
 import { formatDate } from './labels'
-import { Choice } from './widgets'
+import { Choice } from '@/components/common/choice'
 
 const VIEWS = [
   ['active', 'Activos'],

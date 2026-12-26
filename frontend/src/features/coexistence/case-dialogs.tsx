@@ -8,8 +8,8 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useCaseAction, useCoexistenceOptions } from './api'
 import type { CaseDetail, CaseStep, Citation, Commitment } from './types'
-import { Choice } from './widgets'
-import { errorText, fieldErrors } from './errors'
+import { Choice } from '@/components/common/choice'
+import { errorText, fieldErrors } from '@/lib/api-errors'
 
 type Submit = { method: 'post' | 'patch'; url: string; body: Record<string, unknown> }
 

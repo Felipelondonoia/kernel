@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\ClassroomController;
 use App\Http\Controllers\Api\V1\ClassSessionController;
 use App\Http\Controllers\Api\V1\CoexistenceController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\GradingController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\MasterScheduleController;
@@ -29,6 +30,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::post('auth/login', [AuthController::class, 'login'])
         ->middleware('throttle:login')
         ->name('auth.login');
+
+    // Verificación pública de documentos (código QR). Sin sesión; limitada para evitar enumeración.
+    Route::get('public/documents/{code}', [DocumentController::class, 'verify'])
+        ->middleware('throttle:30,1')->where('code', '[A-Za-z0-9-]{12,20}')->name('documents.verify');
 
     Route::middleware(['auth:sanctum', 'active', 'throttle:api'])->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
@@ -141,6 +146,20 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::patch('coexistence/commitments/{coexistenceCommitment}', [CoexistenceController::class, 'reviewCommitment'])->name('coexistence.commitments.update');
         Route::patch('coexistence/referrals/{coexistenceReferral}', [CoexistenceController::class, 'updateReferral'])->name('coexistence.referrals.update');
         Route::get('students/{student}/coexistence', [CoexistenceController::class, 'student'])->name('students.coexistence');
+
+        // Documentos y certificados
+        Route::get('documents/options', [DocumentController::class, 'options'])->name('documents.options');
+        Route::get('documents/report-cards', [DocumentController::class, 'reportCards'])->name('documents.report_cards');
+        Route::put('documents/report-cards/comments', [DocumentController::class, 'saveComment'])->name('documents.report_cards.comment');
+        Route::post('documents/report-cards', [DocumentController::class, 'issueReportCards'])->middleware('throttle:20,1')->name('documents.report_cards.issue');
+        Route::get('documents/report-cards/preview', [DocumentController::class, 'preview'])->middleware('throttle:30,1')->name('documents.report_cards.preview');
+        Route::get('documents/report-cards/pdf', [DocumentController::class, 'groupPdf'])->middleware('throttle:10,1')->name('documents.report_cards.pdf');
+        Route::get('documents/batches/{batch}/pdf', [DocumentController::class, 'batchPdf'])->middleware('throttle:10,1')->name('documents.batch_pdf');
+        Route::post('documents/certificates', [DocumentController::class, 'issueCertificate'])->name('documents.certificates.issue');
+        Route::get('documents', [DocumentController::class, 'index'])->name('documents.index');
+        Route::get('documents/{issuedDocument}/pdf', [DocumentController::class, 'pdf'])->name('documents.pdf');
+        Route::post('documents/{issuedDocument}/revoke', [DocumentController::class, 'revoke'])->name('documents.revoke');
+        Route::get('students/{student}/documents', [DocumentController::class, 'student'])->name('students.documents');
 
         Route::get('schedules/master', MasterScheduleController::class)->name('schedules.master');
         Route::post('schedules/check', [ScheduleController::class, 'check'])->name('schedules.check');

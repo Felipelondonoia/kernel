@@ -13,8 +13,8 @@ import { useStudent } from '@/features/students/api'
 import { cn } from '@/lib/utils'
 import { useCoexistenceOptions, useOpenCase, useStudentSearch } from './api'
 import { TYPE_HELP, TYPE_SHORT } from './labels'
-import { Choice } from './widgets'
-import { errorText, fieldErrors } from './errors'
+import { Choice } from '@/components/common/choice'
+import { errorText, fieldErrors } from '@/lib/api-errors'
 
 interface Involved {
   id: number

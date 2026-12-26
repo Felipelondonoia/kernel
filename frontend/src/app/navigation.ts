@@ -1,4 +1,4 @@
-import { HeartHandshake, Inbox, BookOpen, Backpack, ClipboardCheck, Presentation, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, NotebookPen, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import { FileBadge, HeartHandshake, Inbox, BookOpen, Backpack, ClipboardCheck, Presentation, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, NotebookPen, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
 
 export interface NavItem {
   path: string
@@ -27,6 +27,7 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/asistencia', label: 'Asistencia', icon: ClipboardCheck, permissions: ['attendance.view'], section: 'Académico' },
   { path: '/convivencia', label: 'Convivencia', icon: HeartHandshake, permissions: ['coexistence.view', 'coexistence.view_own', 'coexistence.create'], section: 'Académico' },
   { path: '/convivencia/remisiones', label: 'Remisiones', icon: Inbox, permissions: ['coexistence.referrals'], section: 'Académico' },
+  { path: '/documentos', label: 'Documentos', icon: FileBadge, permissions: ['documents.view', 'documents.issue', 'documents.comment'], section: 'Académico' },
   { path: '/aulas', label: 'Aulas y espacios', icon: DoorOpen, permissions: ['academic_structure.view'], section: 'Académico' },
   { path: '/asignaturas', label: 'Asignaturas', icon: BookOpen, permissions: ['academic_structure.view'], section: 'Académico' },
   { path: '/mi-horario', label: 'Mi horario', icon: CalendarClock, permissions: ['schedules.view_own'], section: 'Académico', teacherOnly: true },
@@ -62,4 +63,5 @@ export const BREADCRUMB_LABELS: Record<string, string> = {
   asistencia: 'Asistencia',
   convivencia: 'Convivencia',
   remisiones: 'Remisiones',
+  documentos: 'Documentos',
 }

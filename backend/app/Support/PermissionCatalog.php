@@ -107,6 +107,11 @@ final class PermissionCatalog
             'manage' => 'Gestionar la ruta, citaciones, compromisos, remisiones y cierre de casos',
             'referrals' => 'Atender remisiones a orientación',
         ]],
+        'documents' => ['label' => 'Documentos y certificados', 'actions' => [
+            'view' => 'Consultar el registro de documentos emitidos', 'view_own' => 'Descargar documentos propios o de sus hijos',
+            'issue' => 'Emitir boletines, certificados y constancias', 'revoke' => 'Anular documentos emitidos',
+            'comment' => 'Escribir observaciones de boletín (director de grupo)',
+        ]],
         'announcements' => ['label' => 'Comunicaciones', 'actions' => [
             'view' => 'Consultar comunicaciones', 'create' => 'Publicar', 'update' => 'Editar', 'delete' => 'Retirar',
         ]],
@@ -160,7 +165,7 @@ final class PermissionCatalog
             RoleName::Rector->value => array_merge($readAcademic, [
                 'dashboard.view', 'dashboard.view_institutional', 'users.view', 'audit.view',
                 'followups.view_confidential', 'students.view_sensitive', 'announcements.create', 'announcements.update',
-                'coexistence.view',
+                'coexistence.view', 'documents.view', 'documents.issue', 'documents.revoke',
                 'students.export', 'teachers.export', 'enrollments.export', 'attendance.export', 'grades.export',
             ]),
 
@@ -175,6 +180,7 @@ final class PermissionCatalog
                 'followups.create', 'followups.update', 'followups.view_confidential', 'students.view_sensitive',
                 'announcements.create', 'announcements.update',
                 'coexistence.view', 'coexistence.create', 'coexistence.manage',
+                'documents.view', 'documents.issue', 'documents.comment',
             ]),
 
             RoleName::AcademicSecretary->value => [
@@ -184,6 +190,7 @@ final class PermissionCatalog
                 'enrollments.view', 'enrollments.create', 'enrollments.update', 'enrollments.delete', 'enrollments.export',
                 'schedules.view', 'attendance.view', 'grades.view', 'leave_requests.view',
                 'announcements.view', 'announcements.create', 'reports.view', 'reports.export',
+                'documents.view', 'documents.issue',
             ],
 
             RoleName::Teacher->value => [
@@ -192,19 +199,20 @@ final class PermissionCatalog
                 'grades.view_own', 'grades.create', 'activities.view_own', 'activities.create', 'activities.update',
                 'activities.delete', 'leave_requests.view_own', 'leave_requests.create',
                 'followups.view_own', 'followups.create', 'announcements.view', 'reports.view',
-                'coexistence.view_own', 'coexistence.create',
+                'coexistence.view_own', 'coexistence.create', 'documents.comment',
             ],
 
             RoleName::Student->value => [
                 'dashboard.view', 'portal.view', 'students.view_own', 'enrollments.view_own', 'schedules.view_own',
                 'attendance.view_own', 'grades.view_own', 'activities.view_own',
-                'leave_requests.view_own', 'leave_requests.create', 'announcements.view',
+                'leave_requests.view_own', 'leave_requests.create', 'announcements.view', 'documents.view_own',
             ],
 
             RoleName::Guardian->value => [
                 'dashboard.view', 'portal.view', 'students.view_own', 'enrollments.view_own', 'schedules.view_own',
                 'attendance.view_own', 'grades.view_own', 'activities.view_own', 'followups.view_own',
                 'leave_requests.view_own', 'leave_requests.create', 'announcements.view', 'coexistence.view_own',
+                'documents.view_own',
             ],
 
             RoleName::SchoolCounselor->value => [

@@ -14,8 +14,8 @@ import { cn } from '@/lib/utils'
 import { useReferralInbox, useRespondReferral } from './api'
 import { formatDate, TYPE_SHORT } from './labels'
 import type { Referral } from './types'
-import { Choice } from './widgets'
-import { errorText } from './errors'
+import { Choice } from '@/components/common/choice'
+import { errorText } from '@/lib/api-errors'
 
 /** Bandeja de orientación escolar: remisiones internas de los casos de convivencia. */
 export function ReferralsPage() {

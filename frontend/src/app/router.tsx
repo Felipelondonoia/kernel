@@ -9,6 +9,9 @@ import { LoginPage } from '@/features/auth/login-page'
 const page = (loader: () => Promise<{ Component: React.ComponentType }>) => ({ lazy: loader })
 
 export const routes: RouteObject[] = [
+  // Pública: verificación de documentos por código QR (no requiere sesión).
+  { path: '/verificar', ...page(async () => ({ Component: (await import('@/features/documents/verify-page')).VerifyPage })) },
+  { path: '/verificar/:code', ...page(async () => ({ Component: (await import('@/features/documents/verify-page')).VerifyPage })) },
   {
     element: <RedirectIfAuthenticated />,
     children: [{ path: '/login', element: <LoginPage /> }],
@@ -94,6 +97,7 @@ export const routes: RouteObject[] = [
           },
           { element: <RequirePermission permission="coexistence.create" />, children: [{ path: '/convivencia/nuevo', ...page(async () => ({ Component: (await import('@/features/coexistence/new-case-page')).NewCasePage })) }] },
           { element: <RequirePermission permission="coexistence.referrals" />, children: [{ path: '/convivencia/remisiones', ...page(async () => ({ Component: (await import('@/features/coexistence/referrals-page')).ReferralsPage })) }] },
+          { element: <RequirePermission permission={['documents.view', 'documents.issue', 'documents.comment']} />, children: [{ path: '/documentos', ...page(async () => ({ Component: (await import('@/features/documents/documents-page')).DocumentsPage })) }] },
           { element: <RequirePermission permission="academic_structure.view" />, children: [{ path: '/aulas', ...page(async () => ({ Component: (await import('@/features/classrooms/classrooms-page')).ClassroomsPage })) }] },
           { element: <RequirePermission permission="academic_structure.view" />, children: [{ path: '/asignaturas', ...page(async () => ({ Component: (await import('@/features/subjects/subjects-page')).SubjectsPage })) }] },
           { element: <RequirePermission permission="audit.view" />, children: [{ path: '/auditoria', ...page(async () => ({ Component: (await import('@/features/audit/audit-page')).AuditPage })) }] },
