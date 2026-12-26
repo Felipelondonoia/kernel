@@ -2,6 +2,7 @@ import { NavLink } from 'react-router'
 import { GraduationCap } from 'lucide-react'
 import { useAuth } from '@/features/auth/use-auth'
 import { useVisibleNav } from '@/app/use-visible-nav'
+import { useCounters } from '@/features/communication/api'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
@@ -9,6 +10,7 @@ export function SidebarNav({ collapsed = false, onNavigate }: { collapsed?: bool
   const items = useVisibleNav()
   const { user } = useAuth()
   const sections = [...new Set(items.map((i) => i.section))]
+  const counters = useCounters(items.some((i) => i.counter))
 
   return (
     <div className="flex h-full flex-col">
@@ -31,6 +33,7 @@ export function SidebarNav({ collapsed = false, onNavigate }: { collapsed?: bool
               {items
                 .filter((i) => i.section === section)
                 .map((item) => {
+                  const count = item.counter ? counters.data?.[item.counter] ?? 0 : 0
                   const link = (
                     <NavLink
                       to={item.path}
@@ -46,8 +49,14 @@ export function SidebarNav({ collapsed = false, onNavigate }: { collapsed?: bool
                         )
                       }
                     >
-                      <item.icon className="size-4 shrink-0" aria-hidden />
-                      {collapsed ? <span className="sr-only">{item.label}</span> : item.label}
+                      <span className="relative">
+                        <item.icon className="size-4 shrink-0" aria-hidden />
+                        {collapsed && count > 0 && <span className="bg-primary absolute -top-1 -right-1 size-2 rounded-full" aria-hidden />}
+                      </span>
+                      {collapsed ? <span className="sr-only">{item.label}{count > 0 ? ` (${count} sin leer)` : ''}</span> : item.label}
+                      {!collapsed && count > 0 && (
+                        <span className="bg-primary text-primary-foreground ml-auto rounded-full px-1.5 text-[10px] leading-4 font-semibold" aria-label={`${count} sin leer`}>{count > 99 ? '99+' : count}</span>
+                      )}
                     </NavLink>
                   )
                   return (

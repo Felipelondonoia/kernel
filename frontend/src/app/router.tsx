@@ -97,6 +97,18 @@ export const routes: RouteObject[] = [
           },
           { element: <RequirePermission permission="coexistence.create" />, children: [{ path: '/convivencia/nuevo', ...page(async () => ({ Component: (await import('@/features/coexistence/new-case-page')).NewCasePage })) }] },
           { element: <RequirePermission permission="coexistence.referrals" />, children: [{ path: '/convivencia/remisiones', ...page(async () => ({ Component: (await import('@/features/coexistence/referrals-page')).ReferralsPage })) }] },
+          { path: '/avisos', ...page(async () => ({ Component: (await import('@/features/communication/notifications-page')).NotificationsPage })) },
+          { element: <RequirePermission permission="portal.view" />, children: [{ path: '/resumen-semanal', ...page(async () => ({ Component: (await import('@/features/communication/weekly-summary-page')).WeeklySummaryPage })) }] },
+          { element: <RequirePermission permission="messages.send" />, children: [{ path: '/mensajes', ...page(async () => ({ Component: (await import('@/features/communication/messages-page')).MessagesPage })) }] },
+          {
+            element: <RequirePermission permission="announcements.view" />,
+            children: [
+              { path: '/circulares', ...page(async () => ({ Component: (await import('@/features/communication/announcements-page')).AnnouncementsPage })) },
+              { path: '/circulares/:id', ...page(async () => ({ Component: (await import('@/features/communication/announcement-detail-page')).AnnouncementDetailPage })) },
+              { path: '/agenda', ...page(async () => ({ Component: (await import('@/features/communication/agenda-page')).AgendaPage })) },
+            ],
+          },
+          { element: <RequirePermission permission={['announcements.create', 'announcements.create_own']} />, children: [{ path: '/circulares/nueva', ...page(async () => ({ Component: (await import('@/features/communication/announcement-form-page')).AnnouncementFormPage })) }] },
           { element: <RequirePermission permission={['documents.view', 'documents.issue', 'documents.comment']} />, children: [{ path: '/documentos', ...page(async () => ({ Component: (await import('@/features/documents/documents-page')).DocumentsPage })) }] },
           { element: <RequirePermission permission="academic_structure.view" />, children: [{ path: '/aulas', ...page(async () => ({ Component: (await import('@/features/classrooms/classrooms-page')).ClassroomsPage })) }] },
           { element: <RequirePermission permission="academic_structure.view" />, children: [{ path: '/asignaturas', ...page(async () => ({ Component: (await import('@/features/subjects/subjects-page')).SubjectsPage })) }] },

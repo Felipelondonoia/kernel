@@ -112,8 +112,14 @@ final class PermissionCatalog
             'issue' => 'Emitir boletines, certificados y constancias', 'revoke' => 'Anular documentos emitidos',
             'comment' => 'Escribir observaciones de boletín (director de grupo)',
         ]],
-        'announcements' => ['label' => 'Comunicaciones', 'actions' => [
-            'view' => 'Consultar comunicaciones', 'create' => 'Publicar', 'update' => 'Editar', 'delete' => 'Retirar',
+        'announcements' => ['label' => 'Circulares y agenda', 'actions' => [
+            'view' => 'Ver circulares y agenda', 'create' => 'Publicar circulares y eventos para toda la institución',
+            'create_own' => 'Publicar circulares y eventos para sus grupos',
+            'update' => 'Ver la lectura y retirar circulares y eventos de otros autores',
+        ]],
+        'messages' => ['label' => 'Mensajes', 'actions' => [
+            'send' => 'Enviar y recibir mensajes entre familias e institución',
+            'contact_any' => 'Escribir a las familias de cualquier estudiante',
         ]],
         'reports' => ['label' => 'Reportes', 'actions' => [
             'view' => 'Consultar reportes', 'export' => 'Descargar reportes',
@@ -165,6 +171,7 @@ final class PermissionCatalog
             RoleName::Rector->value => array_merge($readAcademic, [
                 'dashboard.view', 'dashboard.view_institutional', 'users.view', 'audit.view',
                 'followups.view_confidential', 'students.view_sensitive', 'announcements.create', 'announcements.update',
+                'messages.send', 'messages.contact_any',
                 'coexistence.view', 'documents.view', 'documents.issue', 'documents.revoke',
                 'students.export', 'teachers.export', 'enrollments.export', 'attendance.export', 'grades.export',
             ]),
@@ -178,7 +185,7 @@ final class PermissionCatalog
                 'grades.approve', 'grades.close', 'grades.publish', 'grades.export',
                 'leave_requests.approve', 'leave_requests.export',
                 'followups.create', 'followups.update', 'followups.view_confidential', 'students.view_sensitive',
-                'announcements.create', 'announcements.update',
+                'announcements.create', 'announcements.update', 'messages.send', 'messages.contact_any',
                 'coexistence.view', 'coexistence.create', 'coexistence.manage',
                 'documents.view', 'documents.issue', 'documents.comment',
             ]),
@@ -190,7 +197,7 @@ final class PermissionCatalog
                 'enrollments.view', 'enrollments.create', 'enrollments.update', 'enrollments.delete', 'enrollments.export',
                 'schedules.view', 'attendance.view', 'grades.view', 'leave_requests.view',
                 'announcements.view', 'announcements.create', 'reports.view', 'reports.export',
-                'documents.view', 'documents.issue',
+                'documents.view', 'documents.issue', 'messages.send', 'messages.contact_any',
             ],
 
             RoleName::Teacher->value => [
@@ -200,6 +207,7 @@ final class PermissionCatalog
                 'activities.delete', 'leave_requests.view_own', 'leave_requests.create',
                 'followups.view_own', 'followups.create', 'announcements.view', 'reports.view',
                 'coexistence.view_own', 'coexistence.create', 'documents.comment',
+                'announcements.create_own', 'messages.send',
             ],
 
             RoleName::Student->value => [
@@ -212,13 +220,14 @@ final class PermissionCatalog
                 'dashboard.view', 'portal.view', 'students.view_own', 'enrollments.view_own', 'schedules.view_own',
                 'attendance.view_own', 'grades.view_own', 'activities.view_own', 'followups.view_own',
                 'leave_requests.view_own', 'leave_requests.create', 'announcements.view', 'coexistence.view_own',
-                'documents.view_own',
+                'documents.view_own', 'messages.send',
             ],
 
             RoleName::SchoolCounselor->value => [
                 'dashboard.view', 'students.view', 'students.view_sensitive', 'enrollments.view', 'groups.view',
                 'attendance.view', 'followups.view', 'followups.create', 'followups.view_confidential', 'announcements.view',
                 'coexistence.view', 'coexistence.create', 'coexistence.manage', 'coexistence.referrals',
+                'messages.send', 'messages.contact_any',
             ],
 
             RoleName::AdministrativeStaff->value => [

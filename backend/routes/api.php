@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClassroomController;
 use App\Http\Controllers\Api\V1\ClassSessionController;
 use App\Http\Controllers\Api\V1\CoexistenceController;
+use App\Http\Controllers\Api\V1\CommunicationController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\GradingController;
@@ -148,6 +149,31 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('students/{student}/coexistence', [CoexistenceController::class, 'student'])->name('students.coexistence');
 
         // Documentos y certificados
+        // Comunicar
+        Route::get('communication/counters', [CommunicationController::class, 'counters'])->name('communication.counters');
+        Route::get('communication/options', [CommunicationController::class, 'options'])->name('communication.options');
+        Route::get('notifications', [CommunicationController::class, 'notifications'])->name('notifications.index');
+        Route::post('notifications/read-all', [CommunicationController::class, 'readAllNotifications'])->name('notifications.read_all');
+        Route::post('notifications/{notification}/read', [CommunicationController::class, 'readNotification'])->name('notifications.read');
+        Route::get('messages/conversations', [CommunicationController::class, 'conversations'])->name('messages.conversations');
+        Route::get('messages/contacts', [CommunicationController::class, 'contacts'])->name('messages.contacts');
+        Route::post('messages/conversations', [CommunicationController::class, 'startConversation'])->middleware('throttle:30,1')->name('messages.start');
+        Route::get('messages/conversations/{conversation}', [CommunicationController::class, 'conversation'])->name('messages.show');
+        Route::post('messages/conversations/{conversation}/messages', [CommunicationController::class, 'sendMessage'])->middleware('throttle:60,1')->name('messages.send');
+        Route::get('messages/settings', [CommunicationController::class, 'settings'])->name('messages.settings');
+        Route::put('messages/settings', [CommunicationController::class, 'saveSettings'])->name('messages.settings.update');
+        Route::get('announcements', [CommunicationController::class, 'announcementsIndex'])->name('announcements.index');
+        Route::post('announcements', [CommunicationController::class, 'announcementsStore'])->middleware('throttle:20,1')->name('announcements.store');
+        Route::get('announcements/{announcement}', [CommunicationController::class, 'announcementsShow'])->name('announcements.show');
+        Route::post('announcements/{announcement}/acknowledge', [CommunicationController::class, 'announcementsAcknowledge'])->name('announcements.acknowledge');
+        Route::get('announcements/{announcement}/recipients', [CommunicationController::class, 'announcementsRecipients'])->name('announcements.recipients');
+        Route::post('announcements/{announcement}/withdraw', [CommunicationController::class, 'announcementsWithdraw'])->name('announcements.withdraw');
+        Route::get('events', [CommunicationController::class, 'events'])->name('events.index');
+        Route::post('events', [CommunicationController::class, 'eventsStore'])->name('events.store');
+        Route::put('events/{event}', [CommunicationController::class, 'eventsUpdate'])->name('events.update');
+        Route::post('events/{event}/cancel', [CommunicationController::class, 'eventsCancel'])->name('events.cancel');
+        Route::get('students/{student}/weekly-summary', [CommunicationController::class, 'weeklySummary'])->name('students.weekly_summary');
+
         Route::get('documents/options', [DocumentController::class, 'options'])->name('documents.options');
         Route::get('documents/report-cards', [DocumentController::class, 'reportCards'])->name('documents.report_cards');
         Route::put('documents/report-cards/comments', [DocumentController::class, 'saveComment'])->name('documents.report_cards.comment');

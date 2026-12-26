@@ -22,4 +22,6 @@ export function authUser(permissions: string[], overrides: Partial<AuthUser> = {
 
 export const server = setupServer(
   http.get('http://localhost:3000/sanctum/csrf-cookie', () => new HttpResponse(null, { status: 204 })),
+  // La barra superior consulta los contadores de avisos en todas las pantallas.
+  http.get(`${API}/communication/counters`, () => HttpResponse.json({ data: { notifications: 0, messages: 0, announcements: 0 } })),
 )

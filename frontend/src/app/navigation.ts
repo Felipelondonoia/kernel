@@ -1,4 +1,4 @@
-import { FileBadge, HeartHandshake, Inbox, BookOpen, Backpack, ClipboardCheck, Presentation, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, NotebookPen, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import { CalendarCheck2, CalendarRange, Megaphone, MessagesSquare, FileBadge, HeartHandshake, Inbox, BookOpen, Backpack, ClipboardCheck, Presentation, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, NotebookPen, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
 
 export interface NavItem {
   path: string
@@ -6,7 +6,9 @@ export interface NavItem {
   icon: LucideIcon
   /** Se muestra si el usuario tiene alguno de estos permisos. */
   permissions: string[]
-  section: 'Principal' | 'Académico' | 'Administración'
+  section: 'Principal' | 'Comunicación' | 'Académico' | 'Administración'
+  /** Contador de pendientes que se muestra junto a la opción. */
+  counter?: 'messages' | 'announcements'
   /** Solo para usuarios con perfil docente vinculado (la ruta usa su id). */
   teacherOnly?: boolean
 }
@@ -18,6 +20,10 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, permissions: ['dashboard.view'], section: 'Principal' },
   { path: '/mis-clases', label: 'Mis clases', icon: Presentation, permissions: ['attendance.create'], section: 'Principal', teacherOnly: true },
+  { path: '/resumen-semanal', label: 'Resumen semanal', icon: CalendarCheck2, permissions: ['portal.view'], section: 'Principal' },
+  { path: '/mensajes', label: 'Mensajes', icon: MessagesSquare, permissions: ['messages.send'], section: 'Comunicación', counter: 'messages' },
+  { path: '/circulares', label: 'Circulares', icon: Megaphone, permissions: ['announcements.view'], section: 'Comunicación', counter: 'announcements' },
+  { path: '/agenda', label: 'Agenda', icon: CalendarRange, permissions: ['announcements.view'], section: 'Comunicación' },
   { path: '/estudiantes', label: 'Estudiantes', icon: Backpack, permissions: ['students.view', 'students.view_own'], section: 'Académico' },
   { path: '/docentes', label: 'Docentes', icon: GraduationCap, permissions: ['teachers.view'], section: 'Académico' },
   { path: '/grupos', label: 'Grupos', icon: UsersRound, permissions: ['groups.view'], section: 'Académico' },
@@ -64,4 +70,10 @@ export const BREADCRUMB_LABELS: Record<string, string> = {
   convivencia: 'Convivencia',
   remisiones: 'Remisiones',
   documentos: 'Documentos',
+  mensajes: 'Mensajes',
+  circulares: 'Circulares',
+  nueva: 'Nueva',
+  agenda: 'Agenda',
+  avisos: 'Avisos',
+  'resumen-semanal': 'Resumen semanal',
 }

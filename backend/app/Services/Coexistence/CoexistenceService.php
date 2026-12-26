@@ -16,6 +16,7 @@ use App\Models\Institution;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\Communication\NotificationService;
 use App\Support\CoexistenceProtocol;
 use App\Support\InstitutionContext;
 use Carbon\CarbonImmutable;
@@ -37,7 +38,7 @@ use Illuminate\Validation\ValidationException;
  */
 class CoexistenceService
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly NotificationService $notifications) {}
 
     public function today(int $institutionId): CarbonImmutable
     {
@@ -361,6 +362,7 @@ class CoexistenceService
         $this->event($user, $case, sprintf('Citación programada al acudiente de %s para el %s', $student->person->full_name,
             CarbonImmutable::parse($data['scheduled_at'])->format('d/m/Y H:i')));
         $this->audit->log('coexistence.citation_created', $case, [], ['code' => $case->code, 'scheduled_at' => $data['scheduled_at']]);
+        $this->notifications->safely(fn () => $this->notifications->citationScheduled($citation));
 
         return $citation;
     }

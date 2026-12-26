@@ -16,6 +16,7 @@ use App\Models\StudentSubjectEnrollment;
 use App\Models\SubjectOffering;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\Communication\NotificationService;
 use App\Services\Grading\AssessmentService;
 use App\Services\Grading\GradebookService;
 use App\Services\Students\StudentService;
@@ -44,6 +45,7 @@ class ClassSessionService
         private readonly GradebookService $gradebook,
         private readonly AssessmentService $assessments,
         private readonly StudentService $studentService,
+        private readonly NotificationService $notifications,
     ) {}
 
     public function today(int $institutionId): CarbonImmutable
@@ -384,7 +386,8 @@ class ClassSessionService
         }
         $given = collect($items)->keyBy(fn ($i) => (int) $i['sse_id']);
 
-        return DB::transaction(function () use ($user, $session, $roster, $given, $records, $correcting, $reason) {
+        $absenceChanged = [];
+        $result = DB::transaction(function () use ($user, $session, $roster, $given, $records, $correcting, $reason, &$absenceChanged) {
             $changes = [];
             foreach ($roster as $sseId => $row) {
                 if ($row['withdrawn'] && ! $given->has($sseId)) {
@@ -398,6 +401,9 @@ class ClassSessionService
                     continue;
                 }
                 $rec->fill(['status' => $status, 'note' => $note, 'recorded_by' => $user->id])->save();
+                if ($old !== $status && ($old === 'absent' || $status === 'absent')) {
+                    $absenceChanged[] = $row['student']['id'];
+                }
                 if ($session->attendanceTaken() && $old !== $status) {
                     $changes[] = ['student' => $row['student']['code'], 'from' => $old ?? 'present', 'to' => $status];
                 }
@@ -417,6 +423,13 @@ class ClassSessionService
 
             return ['changed' => count($changes), 'first_time' => $first, 'summary' => $summary];
         });
+
+        // Aviso a la familia: un solo aviso por estudiante y día con todas sus inasistencias.
+        foreach (Student::whereIn('id', $absenceChanged)->get() as $student) {
+            $this->notifications->safely(fn () => $this->notifications->refreshAbsences($student, $session->session_date->toDateString()));
+        }
+
+        return $result;
     }
 
     /** @return array{present: int, absent: int, late: int, excused: int} */

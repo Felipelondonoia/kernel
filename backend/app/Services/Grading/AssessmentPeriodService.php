@@ -11,6 +11,7 @@ use App\Models\StudentSubjectEnrollment;
 use App\Models\SubjectOffering;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\Communication\NotificationService;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 class AssessmentPeriodService
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly NotificationService $notifications) {}
 
     /**
      * Reemplaza la configuración de cortes de un periodo. Los cortes cerrados no se modifican.
@@ -118,11 +119,15 @@ class AssessmentPeriodService
             throw new BusinessRuleException(count($issues).' asignaturas no están listas para cerrar el corte.', 'period_incomplete', 422, $issues);
         }
 
-        return DB::transaction(function () use ($user, $period) {
+        $period = DB::transaction(function () use ($user, $period) {
             $period->forceFill(['status' => 'closed', 'closed_at' => now(), 'closed_by' => $user->id])->save();
             $this->audit->log('assessment_period.closed', $period, ['status' => 'open'], ['status' => 'closed', 'name' => $period->name]);
 
             return $period;
         });
+        // Al cerrar, las notas quedan publicadas: aviso a las familias.
+        $this->notifications->safely(fn () => $this->notifications->gradesPublished($period));
+
+        return $period;
     }
 }

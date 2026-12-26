@@ -16,6 +16,7 @@ use App\Models\Student;
 use App\Models\SubjectOffering;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\Communication\NotificationService;
 use App\Services\Grading\GradeCalculator;
 use App\Services\Students\StudentRecordService;
 use App\Support\InstitutionContext;
@@ -36,7 +37,7 @@ class DocumentService
     /** Sin 0/O ni 1/I/L para que el código se pueda dictar y digitar sin errores. */
     private const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-    public function __construct(private readonly AuditLogger $audit, private readonly StudentRecordService $records) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly StudentRecordService $records, private readonly NotificationService $notifications) {}
 
     // ---------------------------------------------------------------- Acceso
 
@@ -185,6 +186,7 @@ class DocumentService
             });
         });
         $this->audit->log('documents.report_cards_issued', $group, [], ['assessment_period_id' => $period->id, 'count' => $docs->count(), 'batch_id' => $batch]);
+        $this->notifications->safely(fn () => $this->notifications->reportCardsIssued($docs));
 
         return ['batch_id' => $batch, 'documents' => $docs];
     }

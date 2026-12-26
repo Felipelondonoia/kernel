@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             DemoClassSessionsSeeder::class,
             DemoCoexistenceSeeder::class,
             DemoDocumentsSeeder::class,
+            DemoCommunicationSeeder::class,
         ]);
     }
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useMatch, useNavigate } from 'react-router'
+import { NotificationsBell } from '@/features/communication/notifications-bell'
 import { LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/features/auth/use-auth'
@@ -71,6 +72,7 @@ export function AppLayout() {
           <div className="flex flex-1 justify-center sm:justify-start">
             <ModuleSearch />
           </div>
+          <NotificationsBell />
           <Button variant="ghost" size="icon" onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))} aria-label="Cambiar tema">
             {theme === 'dark' ? <Sun /> : <Moon />}
           </Button>
