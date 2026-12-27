@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
-import { ArrowRightLeft, BookOpen, CircleCheck, CircleMinus, Lock, MessageSquarePlus, Pencil, ShieldAlert, Star, TriangleAlert, UserPlus, UserMinus } from 'lucide-react'
+import { ArrowRightLeft, BookOpen, CircleCheck, CircleMinus, Lock, MessageSquarePlus, Pencil, ShieldAlert, Siren, Star, TriangleAlert, UserMinus, UserPlus } from 'lucide-react'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { EmptyState, ErrorState } from '@/components/common/states'
@@ -223,7 +223,7 @@ function ObservationDialog({ studentId, observation, onClose }: { studentId: num
 
 // ── Línea de tiempo ────────────────────────────────────────
 
-const KIND_ICON: Record<string, typeof CircleCheck> = { student: UserPlus, enrollment: CircleCheck, observation: MessageSquarePlus, guardian: UserPlus }
+const KIND_ICON: Record<string, typeof CircleCheck> = { student: UserPlus, enrollment: CircleCheck, observation: MessageSquarePlus, guardian: UserPlus, followup: Siren }
 
 export function TimelineTab({ student }: { student: Student }) {
   const query = useTimeline(student.id, true)

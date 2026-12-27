@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AcademicCatalogController;
+use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClassroomController;
@@ -164,6 +165,17 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('lesson-plans/{plan}/review', [PlanningController::class, 'review'])->name('lesson_plans.review');
 
         // Evaluar
+        Route::get('analytics/options', [AnalyticsController::class, 'options'])->name('analytics.options');
+        Route::get('analytics/overview', [AnalyticsController::class, 'overview'])->name('analytics.overview');
+        Route::get('analytics/alerts', [AnalyticsController::class, 'alerts'])->name('analytics.alerts');
+        Route::get('analytics/students/{student}', [AnalyticsController::class, 'studentAlert'])->name('analytics.students.show');
+        Route::post('analytics/students/{student}/followups', [AnalyticsController::class, 'storeFollowup'])->name('analytics.students.followups.store');
+        Route::get('analytics/rules', [AnalyticsController::class, 'rules'])->name('analytics.rules');
+        Route::put('analytics/rules', [AnalyticsController::class, 'saveRules'])->name('analytics.rules.save');
+        Route::get('analytics/commission', [AnalyticsController::class, 'commission'])->name('analytics.commission');
+        Route::get('analytics/commission/export', [AnalyticsController::class, 'commissionExport'])->name('analytics.commission.export');
+        Route::get('analytics/dane', [AnalyticsController::class, 'dane'])->name('analytics.dane');
+        Route::get('analytics/dane/export', [AnalyticsController::class, 'daneExport'])->name('analytics.dane.export');
         Route::get('evaluation/inbox', [EvaluationController::class, 'inbox'])->name('evaluation.inbox');
         Route::get('evaluation/assessments/{assessment}', [EvaluationController::class, 'show'])->name('evaluation.show');
         Route::get('evaluation/assessments/{assessment}/rubric', [EvaluationController::class, 'rubric'])->name('evaluation.rubric');

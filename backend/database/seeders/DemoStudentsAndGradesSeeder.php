@@ -54,10 +54,11 @@ class DemoStudentsAndGradesSeeder extends Seeder
             for ($i = 0; $i < 30; $i++) {
                 $n++;
                 $age = $group->level->sequence + 5;
+                $firstName = $faker->firstName();
                 $person = Person::create([
                     'institution_id' => $inst, 'document_type' => 'TI', 'document_number' => '99'.str_pad((string) (20000000 + $n), 8, '0', STR_PAD_LEFT),
-                    'first_name' => $faker->firstName(), 'last_name' => $faker->lastName(), 'second_last_name' => $faker->lastName(),
-                    'birth_date' => now()->subYears($age)->subDays(mt_rand(0, 364))->toDateString(),
+                    'first_name' => $firstName, 'last_name' => $faker->lastName(), 'second_last_name' => $faker->lastName(),
+                    'birth_date' => now()->subYears($age)->subDays(mt_rand(0, 364))->toDateString(), 'sex' => self::sexOf($firstName),
                 ]);
                 $student = Student::create(['institution_id' => $inst, 'person_id' => $person->id, 'student_code' => '2026'.str_pad((string) $n, 4, '0', STR_PAD_LEFT), 'admission_date' => '2026-01-19', 'status' => 'active']);
                 $enrollment = Enrollment::create(['institution_id' => $inst, 'student_id' => $student->id, 'academic_period_id' => $period->id, 'academic_group_id' => $group->id, 'status' => 'enrolled', 'enrolled_at' => '2026-01-19']);
@@ -165,6 +166,15 @@ class DemoStudentsAndGradesSeeder extends Seeder
         $first = $students->first();
         User::where('email', 'estudiante@sige.test')->update(['person_id' => $first->person_id]);
         User::where('email', 'acudiente@sige.test')->update(['person_id' => $first->guardians()->wherePivot('is_primary', true)->first()->person_id]);
+    }
+
+    /** Sexo coherente con el nombre ficticio generado (lista de nombres femeninos de Faker es_ES). */
+    private static function sexOf(string $firstName): string
+    {
+        static $female = null;
+        $female ??= (fn () => static::$firstNameFemale)->bindTo(null, \Faker\Provider\es_ES\Person::class)();
+
+        return in_array($firstName, $female, true) ? 'F' : 'M';
     }
 
     private function guardian(int $inst, int $n, string $firstName, string $lastName, Generator $faker): Guardian

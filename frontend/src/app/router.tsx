@@ -80,6 +80,10 @@ export const routes: RouteObject[] = [
             ],
           },
           {
+            element: <RequirePermission permission={['analytics.view', 'analytics.view_own', 'analytics.alerts', 'analytics.reports']} />,
+            children: [{ path: '/analitica', ...page(async () => ({ Component: (await import('@/features/analytics/analytics-page')).AnalyticsPage })) }],
+          },
+          {
             element: <RequirePermission permission={['evaluation.manage', 'evaluation.view', 'evaluation.homologate']} />,
             children: [
               { path: '/evaluacion', ...page(async () => ({ Component: (await import('@/features/evaluation/evaluation-page')).EvaluationPage })) },

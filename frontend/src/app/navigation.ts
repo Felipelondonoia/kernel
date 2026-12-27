@@ -1,4 +1,4 @@
-import { CalendarCheck2, ListChecks, PencilRuler, Route as RouteIcon, CalendarRange, Megaphone, MessagesSquare, FileBadge, HeartHandshake, Inbox, BookOpen, Backpack, ClipboardCheck, Presentation, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, NotebookPen, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import { ChartNoAxesCombined, CalendarCheck2, ListChecks, PencilRuler, Route as RouteIcon, CalendarRange, Megaphone, MessagesSquare, FileBadge, HeartHandshake, Inbox, BookOpen, Backpack, ClipboardCheck, Presentation, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, NotebookPen, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
 
 export interface NavItem {
   path: string
@@ -36,6 +36,7 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/asistencia', label: 'Asistencia', icon: ClipboardCheck, permissions: ['attendance.view'], section: 'Académico' },
   { path: '/convivencia', label: 'Convivencia', icon: HeartHandshake, permissions: ['coexistence.view', 'coexistence.view_own', 'coexistence.create'], section: 'Académico' },
   { path: '/convivencia/remisiones', label: 'Remisiones', icon: Inbox, permissions: ['coexistence.referrals'], section: 'Académico' },
+  { path: '/analitica', label: 'Analítica', icon: ChartNoAxesCombined, permissions: ['analytics.view', 'analytics.view_own', 'analytics.alerts', 'analytics.reports'], section: 'Académico' },
   { path: '/documentos', label: 'Documentos', icon: FileBadge, permissions: ['documents.view', 'documents.issue', 'documents.comment'], section: 'Académico' },
   { path: '/aulas', label: 'Aulas y espacios', icon: DoorOpen, permissions: ['academic_structure.view'], section: 'Académico' },
   { path: '/asignaturas', label: 'Asignaturas', icon: BookOpen, permissions: ['academic_structure.view'], section: 'Académico' },
@@ -78,6 +79,7 @@ export const BREADCRUMB_LABELS: Record<string, string> = {
   convivencia: 'Convivencia',
   remisiones: 'Remisiones',
   documentos: 'Documentos',
+  analitica: 'Analítica',
   mensajes: 'Mensajes',
   circulares: 'Circulares',
   nueva: 'Nueva',

@@ -10,6 +10,7 @@ use App\Models\ClassSessionNote;
 use App\Models\Enrollment;
 use App\Models\Grade;
 use App\Models\GradingScale;
+use App\Models\RiskFollowup;
 use App\Models\Student;
 use App\Models\StudentObservation;
 use App\Models\StudentSubjectEnrollment;
@@ -94,7 +95,7 @@ class StudentRecordService
         $logs = AuditLog::with('user:id,name')
             ->where(fn ($q) => $q->where(fn ($w) => $w->where('auditable_type', $student->getMorphClass())->where('auditable_id', $student->id))
                 ->orWhere(fn ($w) => $w->where('auditable_type', (new Enrollment)->getMorphClass())->whereIn('auditable_id', $enrollmentIds)))
-            ->whereNotIn('event', ['student.observation_added', 'student.observation_updated'])
+            ->whereNotIn('event', ['student.observation_added', 'student.observation_updated', 'student.risk_followup'])
             ->latest('id')->limit(200)->get();
         foreach ($logs as $log) {
             $items[] = ['date' => $log->created_at->toIso8601String(), 'kind' => explode('.', $log->event)[0], 'event' => $log->event,
@@ -120,6 +121,12 @@ class StudentRecordService
             foreach ($notes as $n) {
                 $items[] = ['date' => $n->session->session_date->toDateString().'T'.$n->session->start_time, 'kind' => 'class_note', 'event' => 'class_note.'.$n->type,
                     'title' => $n->label().' en '.$n->session->offering->subject->name, 'detail' => $n->description, 'actor' => $n->author?->name];
+            }
+        }
+        if ($viewer->canAny(['analytics.view', 'analytics.alerts', 'analytics.view_own'])) {
+            foreach (RiskFollowup::with('author:id,name')->where('student_id', $student->id)->latest('id')->limit(100)->get() as $f) {
+                $items[] = ['date' => $f->created_at->toIso8601String(), 'kind' => 'followup', 'event' => 'followup.'.$f->action,
+                    'title' => 'Seguimiento de alerta: '.mb_strtolower(RiskFollowup::ACTIONS[$f->action] ?? $f->action), 'detail' => mb_strimwidth((string) $f->notes, 0, 180, '…'), 'actor' => $f->author?->name];
             }
         }
         usort($items, fn ($a, $b) => strcmp($b['date'], $a['date']));
