@@ -92,6 +92,8 @@ export interface StudentInfo {
   id: number
   code: string
   name: string
+  /** Tiene PIAR aprobado: el docente aplica los ajustes de su asignatura. */
+  piar?: boolean
 }
 
 export interface GradebookRow {

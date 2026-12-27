@@ -19,6 +19,7 @@ use App\Services\AuditLogger;
 use App\Services\Communication\NotificationService;
 use App\Services\Grading\AssessmentService;
 use App\Services\Grading\GradebookService;
+use App\Services\Inclusion\PiarService;
 use App\Services\Planning\LessonPlanService;
 use App\Services\Students\StudentService;
 use App\Support\InstitutionContext;
@@ -338,7 +339,9 @@ class ClassSessionService
         $extraIds = $records->keys()->diff($current->pluck('id'));
         $extra = $extraIds->isEmpty() ? collect() : StudentSubjectEnrollment::with('enrollment.student.person')->whereIn('id', $extraIds)->get();
 
-        return $current->concat($extra)->map(function (StudentSubjectEnrollment $sse) use ($records, $current) {
+        $piar = PiarService::studentsWithPiar($session->offering->academic_period_id);
+
+        return $current->concat($extra)->map(function (StudentSubjectEnrollment $sse) use ($records, $current, $piar) {
             $st = $sse->enrollment->student;
             $p = $st->person;
             $rec = $records[$sse->id] ?? null;
@@ -347,7 +350,7 @@ class ClassSessionService
                 'sse_id' => $sse->id,
                 'student' => ['id' => $st->id, 'code' => $st->student_code,
                     'name' => trim($p->last_name.' '.$p->second_last_name).', '.trim($p->first_name.' '.$p->middle_name),
-                    'short_name' => trim($p->first_name.' '.$p->last_name)],
+                    'short_name' => trim($p->first_name.' '.$p->last_name), 'piar' => isset($piar[$st->id])],
                 'status' => $rec?->status ?? 'present',
                 'recorded' => $rec !== null,
                 'note' => $rec?->note,

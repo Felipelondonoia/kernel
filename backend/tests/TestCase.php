@@ -5,12 +5,19 @@ namespace Tests;
 use App\Enums\RoleName;
 use App\Models\Institution;
 use App\Models\User;
+use App\Services\Inclusion\PiarService;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Laravel\Sanctum\Sanctum;
 
 abstract class TestCase extends BaseTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        PiarService::flushCache();
+    }
+
     /** Los tests con RefreshDatabase cargan el catálogo de permisos y roles. */
     protected $seeder = PermissionSeeder::class;
 

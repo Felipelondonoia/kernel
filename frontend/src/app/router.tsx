@@ -80,6 +80,13 @@ export const routes: RouteObject[] = [
             ],
           },
           {
+            element: <RequirePermission permission={['inclusion.view', 'inclusion.view_own', 'inclusion.create']} />,
+            children: [
+              { path: '/inclusion', ...page(async () => ({ Component: (await import('@/features/inclusion/inclusion-page')).InclusionPage })) },
+              { path: '/inclusion/:studentId', ...page(async () => ({ Component: (await import('@/features/inclusion/piar-page')).PiarPage })) },
+            ],
+          },
+          {
             element: <RequirePermission permission={['analytics.view', 'analytics.view_own', 'analytics.alerts', 'analytics.reports']} />,
             children: [{ path: '/analitica', ...page(async () => ({ Component: (await import('@/features/analytics/analytics-page')).AnalyticsPage })) }],
           },

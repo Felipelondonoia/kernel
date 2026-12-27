@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { PiarMark } from '@/features/inclusion/piar-mark'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, CheckCheck, DoorOpen, Lock, Mic, MicOff, Plus, Save, Sparkles, Trash2, HeartHandshake } from 'lucide-react'
 import { toast } from 'sonner'
@@ -170,7 +171,7 @@ function ClassSession({ session: s, stale }: { session: ClassSessionDetail; stal
                           aria-label={`${st.student.name}: ${STATUS_LABELS[status]}`}
                           className="min-w-0 flex-1 px-3 py-2 text-left disabled:cursor-default"
                         >
-                          <span className="text-foreground block truncate text-sm font-medium">{st.student.name}</span>
+                          <span className="text-foreground flex items-center gap-1.5 text-sm font-medium"><span className="truncate">{st.student.name}</span>{st.student.piar && <PiarMark />}</span>
                           <span className="text-xs font-medium">{STATUS_LABELS[status]}{st.withdrawn ? ' · retirado' : ''}</span>
                         </button>
                         {s.can_record && !st.withdrawn && (

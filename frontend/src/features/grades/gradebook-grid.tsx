@@ -1,4 +1,5 @@
 import { useMemo, useRef } from 'react'
+import { PiarMark } from '@/features/inclusion/piar-mark'
 import { Link } from 'react-router'
 import { ClipboardCheck, FileInput, ListChecks, MoreVertical, Pencil, Send, Trash2 } from 'lucide-react'
 import { OverrideTag } from '@/features/evaluation/override-tag'
@@ -143,6 +144,7 @@ export function GradebookGrid({ book, drafts, onDraft, onEditAssessment, onDelet
                 <div className="flex items-baseline gap-2">
                   <span className="text-muted-foreground w-5 shrink-0 text-right text-xs tabular-nums">{r + 1}</span>
                   <span className="truncate">{row.student.name}</span>
+                  {row.student.piar && <PiarMark studentId={row.student.id} />}
                 </div>
               </th>
               {assessments.map((a, c) => {

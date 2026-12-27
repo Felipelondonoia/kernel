@@ -4,11 +4,13 @@ namespace App\Services\Evaluation;
 
 use App\Models\AcademicPeriod;
 use App\Models\Assessment;
+use App\Models\Enrollment;
 use App\Models\Grade;
 use App\Models\QuizAttempt;
 use App\Models\StudentSubjectEnrollment;
 use App\Models\Submission;
 use App\Models\User;
+use App\Services\Inclusion\PiarService;
 use Illuminate\Auth\Access\AuthorizationException;
 
 /**
@@ -39,8 +41,9 @@ class StudentWorkService
         $attempts = QuizAttempt::whereIn('quiz_id', $assessments->pluck('quiz.id')->filter())->whereIn('student_subject_enrollment_id', $sseIds)->get()->keyBy('quiz_id');
         $grades = Grade::whereIn('assessment_id', $assessments->pluck('id'))->whereIn('student_subject_enrollment_id', $sseIds)->pluck('score', 'assessment_id');
         $today = $this->guard->today();
+        $acc = PiarService::accommodationsFor($student->id);
 
-        $rows = $assessments->map(function (Assessment $a) use ($subs, $attempts, $grades, $today) {
+        $rows = $assessments->map(function (Assessment $a) use ($subs, $attempts, $grades, $today, $acc) {
             $closed = $a->assessmentPeriod->isClosed();
             if ($a->quiz) {
                 $at = $attempts[$a->quiz->id] ?? null;
@@ -52,9 +55,9 @@ class StudentWorkService
                 $due = $a->quiz->closes_at?->toIso8601String();
             } else {
                 $s = $subs[$a->id] ?? null;
-                $status = $s ? ($s->feedback_at ? 'reviewed' : 'submitted') : ($closed ? 'closed' : ($a->due_date && $today > $a->due_date->toDateString() ? 'overdue' : 'pending'));
+                $due = PiarService::dueFor($a->due_date, $acc);
+                $status = $s ? ($s->feedback_at ? 'reviewed' : 'submitted') : ($closed ? 'closed' : ($due && $today > $due ? 'overdue' : 'pending'));
                 $score = $closed && isset($grades[$a->id]) ? (float) $grades[$a->id] : null;
-                $due = $a->due_date?->toDateString();
             }
 
             return [
@@ -63,6 +66,7 @@ class StudentWorkService
                 'assessment_period' => $a->assessmentPeriod->name, 'closed' => $closed, 'due' => $due, 'weight' => (float) $a->weight,
                 'late' => ($subs[$a->id] ?? null)?->is_late ?? false, 'score' => $score,
                 'questions' => $a->quiz?->questions_count, 'time_limit_minutes' => $a->quiz?->time_limit_minutes,
+                'extra_minutes' => $a->quiz?->time_limit_minutes && $acc ? (int) round($a->quiz->time_limit_minutes * $acc['extra_time_pct'] / 100) : 0,
             ];
         });
         $todo = ['available', 'in_progress', 'pending', 'overdue'];
@@ -82,7 +86,9 @@ class StudentWorkService
             'id' => $assessment->id, 'title' => $assessment->title, 'description' => $assessment->description,
             'subject' => $assessment->offering->subject->name, 'teacher' => $assessment->offering->leadAssignment?->teacher->person->full_name,
             'assessment_period' => $assessment->assessmentPeriod->name, 'closed' => $assessment->assessmentPeriod->isClosed(),
-            'due_date' => $assessment->due_date?->toDateString(), 'weight' => (float) $assessment->weight,
+            'due_date' => PiarService::dueFor($assessment->due_date, $acc = PiarService::accommodationsFor((int) Enrollment::whereKey($sse->enrollment_id)->value('student_id'))),
+            'weight' => (float) $assessment->weight,
+            'accommodations' => $acc ? ['read_aloud' => (bool) $acc['read_aloud'], 'large_text' => (bool) $acc['large_text'], 'extra_time_pct' => (int) $acc['extra_time_pct'], 'extra_days' => (int) $acc['extra_days']] : null,
         ];
         if ($assessment->quiz?->published_at) {
             return [...$base, 'kind' => 'quiz', ...$this->quizzes->forStudent($user, $assessment)];

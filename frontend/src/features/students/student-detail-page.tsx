@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { StudentPiarTab } from '@/features/inclusion/student-piar-tab'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ArrowRightLeft, CalendarDays, Mail, Pencil, Phone, Star, Trash2, UserMinus, UserPlus, UsersRound } from 'lucide-react'
 import { toast } from 'sonner'
@@ -26,7 +27,7 @@ import { StudentStatusBadge } from './students-page'
 import { GradesTab, ObservationsTab, ProfileTab, TimelineTab } from './student-tabs'
 import type { Student, StudentGuardian } from './types'
 
-type Tab = 'resumen' | 'notas' | 'asistencia' | 'convivencia' | 'alertas' | 'documentos' | 'observador' | 'historial' | 'salud'
+type Tab = 'resumen' | 'notas' | 'asistencia' | 'convivencia' | 'alertas' | 'piar' | 'documentos' | 'observador' | 'historial' | 'salud'
 
 export function StudentDetailPage() {
   const { id } = useParams()
@@ -46,6 +47,7 @@ function StudentDetail({ student: s }: { student: Student }) {
     ['notas', 'Notas', can('grades.view') || can('grades.create') || can('grades.view_own')],
     ['asistencia', 'Asistencia', can('attendance.view') || can('attendance.view_own')],
     ['convivencia', 'Convivencia', can('coexistence.view') || can('coexistence.view_own')],
+    ['piar', 'PIAR', canAny(['inclusion.view', 'inclusion.view_own'])],
     ['alertas', 'Alertas', canAny(['analytics.view', 'analytics.alerts', 'analytics.view_own'])],
     ['documentos', 'Documentos', can('documents.view') || can('documents.view_own')],
     ['observador', 'Observador', perms.view_observations],
@@ -107,6 +109,7 @@ function StudentDetail({ student: s }: { student: Student }) {
       {tab === 'asistencia' && <StudentAttendanceTab studentId={s.id} />}
       {tab === 'convivencia' && <StudentCoexistenceTab studentId={s.id} />}
       {tab === 'alertas' && <StudentAlertsTab studentId={s.id} />}
+      {tab === 'piar' && <StudentPiarTab studentId={s.id} />}
       {tab === 'documentos' && <StudentDocumentsTab studentId={s.id} />}
       {tab === 'observador' && <ObservationsTab student={s} />}
       {tab === 'historial' && <TimelineTab student={s} />}

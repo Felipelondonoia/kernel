@@ -238,6 +238,8 @@ interface ActivityBase {
   closed: boolean
   due_date: string | null
   weight: number
+  /** Ajustes del PIAR aprobado del estudiante (o null). */
+  accommodations?: { read_aloud: boolean; large_text: boolean; extra_time_pct: number; extra_days: number } | null
 }
 
 export type StudentActivityDetail =

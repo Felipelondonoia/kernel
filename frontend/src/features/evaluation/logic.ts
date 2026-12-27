@@ -75,3 +75,8 @@ export function formatDate(iso: string | null, withTime = false): string {
   const d = iso.length === 10 ? new Date(`${iso}T12:00:00`) : new Date(iso)
   return d.toLocaleString('es-CO', withTime ? { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' } : { day: 'numeric', month: 'short', year: 'numeric' })
 }
+
+/** Minutos adicionales de una prueba según el PIAR (mismo redondeo que el servidor). */
+export function extraMinutes(limit: number, pct: number | undefined): number {
+  return pct ? Math.round((limit * pct) / 100) : 0
+}

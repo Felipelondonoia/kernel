@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\GradingController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\MasterScheduleController;
 use App\Http\Controllers\Api\V1\PermissionController;
+use App\Http\Controllers\Api\V1\PiarController;
 use App\Http\Controllers\Api\V1\PlanningController;
 use App\Http\Controllers\Api\V1\RecoveryController;
 use App\Http\Controllers\Api\V1\RoleController;
@@ -165,6 +166,13 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('lesson-plans/{plan}/review', [PlanningController::class, 'review'])->name('lesson_plans.review');
 
         // Evaluar
+        Route::get('inclusion/piars', [PiarController::class, 'index'])->name('inclusion.index');
+        Route::post('inclusion/analyze', [PiarController::class, 'analyze'])->name('inclusion.analyze');
+        Route::get('inclusion/students/{student}', [PiarController::class, 'show'])->name('inclusion.show');
+        Route::post('inclusion/students/{student}', [PiarController::class, 'store'])->name('inclusion.store');
+        Route::get('inclusion/students/{student}/pdf', [PiarController::class, 'pdf'])->name('inclusion.pdf');
+        Route::post('inclusion/piars/{piar}/review', [PiarController::class, 'review'])->name('inclusion.review');
+        Route::post('inclusion/piars/{piar}/acknowledge', [PiarController::class, 'acknowledge'])->name('inclusion.acknowledge');
         Route::get('analytics/options', [AnalyticsController::class, 'options'])->name('analytics.options');
         Route::get('analytics/overview', [AnalyticsController::class, 'overview'])->name('analytics.overview');
         Route::get('analytics/alerts', [AnalyticsController::class, 'alerts'])->name('analytics.alerts');

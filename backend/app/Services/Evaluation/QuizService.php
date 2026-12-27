@@ -4,6 +4,7 @@ namespace App\Services\Evaluation;
 
 use App\Exceptions\BusinessRuleException;
 use App\Models\Assessment;
+use App\Models\Enrollment;
 use App\Models\GradingScale;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
@@ -11,6 +12,7 @@ use App\Models\QuizQuestion;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Grading\GradebookService;
+use App\Services\Inclusion\PiarService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -220,9 +222,13 @@ class QuizService
                 $options[$q->id] = $idx;
             }
         }
-        $deadline = $quiz->time_limit_minutes ? now()->addMinutes($quiz->time_limit_minutes) : null;
-        if ($quiz->closes_at && ($deadline === null || $quiz->closes_at < $deadline)) {
-            $deadline = $quiz->closes_at->copy();
+        // PIAR aprobado: tiempo adicional sobre el límite (y sobre el cierre de la prueba).
+        $acc = PiarService::accommodationsFor((int) Enrollment::whereKey($sse->enrollment_id)->value('student_id'));
+        $extra = $quiz->time_limit_minutes && $acc ? (int) round($quiz->time_limit_minutes * $acc['extra_time_pct'] / 100) : 0;
+        $deadline = $quiz->time_limit_minutes ? now()->addMinutes($quiz->time_limit_minutes + $extra) : null;
+        $cap = $quiz->closes_at?->copy()->addMinutes($extra);
+        if ($cap && ($deadline === null || $cap < $deadline)) {
+            $deadline = $cap;
         }
         $attempt = QuizAttempt::create(['quiz_id' => $quiz->id, 'student_subject_enrollment_id' => $sse->id, 'layout' => ['questions' => $order, 'options' => (object) $options],
             'answers' => [], 'status' => 'in_progress', 'started_at' => now(), 'deadline_at' => $deadline]);

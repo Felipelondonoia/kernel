@@ -57,7 +57,7 @@ export interface SessionNote {
 
 export interface SessionStudent {
   sse_id: number
-  student: { id: number; code: string; name: string; short_name: string }
+  student: { id: number; code: string; name: string; short_name: string; piar?: boolean }
   status: AttendanceStatus
   recorded: boolean
   note: string | null

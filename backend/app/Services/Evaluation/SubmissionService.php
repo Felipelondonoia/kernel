@@ -5,6 +5,7 @@ namespace App\Services\Evaluation;
 use App\Exceptions\BusinessRuleException;
 use App\Models\AcademicPeriod;
 use App\Models\Assessment;
+use App\Models\Enrollment;
 use App\Models\Grade;
 use App\Models\StudentSubjectEnrollment;
 use App\Models\Submission;
@@ -12,6 +13,7 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Communication\NotificationService;
 use App\Services\Grading\GradebookService;
+use App\Services\Inclusion\PiarService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -68,7 +70,7 @@ class SubmissionService
             }
             $submission->fill([
                 'body' => $body, 'submitted_at' => now(), 'versions' => $submission->versions + 1,
-                'is_late' => $assessment->due_date !== null && $this->guard->today() > $assessment->due_date->toDateString(),
+                'is_late' => ($due = PiarService::dueFor($assessment->due_date, PiarService::accommodationsFor((int) Enrollment::whereKey($sse->enrollment_id)->value('student_id')))) !== null && $this->guard->today() > $due,
             ])->save();
             $this->audit->log('submission.sent', $submission, [], ['assessment' => $assessment->title, 'late' => $submission->is_late, 'file' => $submission->file_name !== null, 'version' => $submission->versions]);
 

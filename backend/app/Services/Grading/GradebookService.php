@@ -15,6 +15,7 @@ use App\Models\Submission;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Evaluation\PeriodOverrides;
+use App\Services\Inclusion\PiarService;
 use App\Support\InstitutionContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
@@ -312,6 +313,7 @@ class GradebookService
             'id' => $st->id,
             'code' => $st->student_code,
             'name' => trim(implode(' ', array_filter([$p->last_name, $p->second_last_name]))).', '.trim($p->first_name.' '.$p->middle_name),
+            'piar' => isset(PiarService::studentsWithPiar($sse->enrollment->academic_period_id)[$st->id]),
         ];
     }
 }

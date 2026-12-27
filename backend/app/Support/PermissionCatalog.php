@@ -140,6 +140,13 @@ final class PermissionCatalog
             'configure' => 'Configurar las reglas del semáforo y de promoción',
             'reports' => 'Consolidados de comisión y reportes estadísticos (DANE), con descarga',
         ]],
+        'inclusion' => ['label' => 'Inclusión (PIAR)', 'actions' => [
+            'view' => 'Consultar los PIAR de todo el colegio, con el diagnóstico',
+            'view_own' => 'Consultar los PIAR de sus estudiantes o de sus hijos',
+            'create' => 'Escribir el diagnóstico y generar el PIAR',
+            'review' => 'Aprobar o devolver los PIAR',
+            'acknowledge' => 'Confirmar como familia el acta de acuerdo',
+        ]],
         'reports' => ['label' => 'Reportes', 'actions' => [
             'view' => 'Consultar reportes', 'export' => 'Descargar reportes',
         ]],
@@ -192,7 +199,7 @@ final class PermissionCatalog
                 'followups.view_confidential', 'students.view_sensitive', 'announcements.create', 'announcements.update',
                 'messages.send', 'messages.contact_any',
                 'coexistence.view', 'documents.view', 'documents.issue', 'documents.revoke', 'planning.view', 'planning.review', 'evaluation.view',
-                'analytics.view', 'analytics.alerts', 'analytics.reports',
+                'analytics.view', 'analytics.alerts', 'analytics.reports', 'inclusion.view',
                 'students.export', 'teachers.export', 'enrollments.export', 'attendance.export', 'grades.export',
             ]),
 
@@ -208,7 +215,7 @@ final class PermissionCatalog
                 'announcements.create', 'announcements.update', 'messages.send', 'messages.contact_any',
                 'coexistence.view', 'coexistence.create', 'coexistence.manage',
                 'documents.view', 'documents.issue', 'documents.comment', 'planning.view', 'planning.review', 'evaluation.view', 'evaluation.homologate',
-                'analytics.view', 'analytics.alerts', 'analytics.followup', 'analytics.configure', 'analytics.reports',
+                'analytics.view', 'analytics.alerts', 'analytics.followup', 'analytics.configure', 'analytics.reports', 'inclusion.view', 'inclusion.create', 'inclusion.review',
             ]),
 
             RoleName::AcademicSecretary->value => [
@@ -228,7 +235,7 @@ final class PermissionCatalog
                 'activities.delete', 'leave_requests.view_own', 'leave_requests.create',
                 'followups.view_own', 'followups.create', 'announcements.view', 'reports.view',
                 'coexistence.view_own', 'coexistence.create', 'documents.comment',
-                'announcements.create_own', 'messages.send', 'planning.create', 'evaluation.manage', 'analytics.view_own', 'analytics.followup',
+                'announcements.create_own', 'messages.send', 'planning.create', 'evaluation.manage', 'analytics.view_own', 'analytics.followup', 'inclusion.view_own', 'inclusion.create',
             ],
 
             RoleName::Student->value => [
@@ -241,14 +248,14 @@ final class PermissionCatalog
                 'dashboard.view', 'portal.view', 'students.view_own', 'enrollments.view_own', 'schedules.view_own',
                 'attendance.view_own', 'grades.view_own', 'activities.view_own', 'followups.view_own',
                 'leave_requests.view_own', 'leave_requests.create', 'announcements.view', 'coexistence.view_own',
-                'documents.view_own', 'messages.send',
+                'documents.view_own', 'messages.send', 'inclusion.view_own', 'inclusion.acknowledge',
             ],
 
             RoleName::SchoolCounselor->value => [
                 'dashboard.view', 'students.view', 'students.view_sensitive', 'enrollments.view', 'groups.view',
                 'attendance.view', 'followups.view', 'followups.create', 'followups.view_confidential', 'announcements.view',
                 'coexistence.view', 'coexistence.create', 'coexistence.manage', 'coexistence.referrals',
-                'messages.send', 'messages.contact_any', 'analytics.alerts', 'analytics.followup',
+                'messages.send', 'messages.contact_any', 'analytics.alerts', 'analytics.followup', 'inclusion.view', 'inclusion.create', 'inclusion.review',
             ],
 
             RoleName::AdministrativeStaff->value => [

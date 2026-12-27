@@ -16,7 +16,8 @@ import { errorText } from '@/lib/api-errors'
 import { cn } from '@/lib/utils'
 import { formatScore, formatWeight } from '@/features/grades/grade-logic'
 import { downloadSubmission, useMyActivity, useStudentWork } from './api'
-import { formatBytes, formatDate } from './logic'
+import { extraMinutes, formatBytes, formatDate } from './logic'
+import { ReadAloud } from '@/features/inclusion/read-aloud'
 import type { Attempt, StudentActivityDetail } from './types'
 
 export function MyActivityPage() {
@@ -27,12 +28,18 @@ export function MyActivityPage() {
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />
   if (!data) return <Skeleton className="h-96 w-full" />
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className={cn('mx-auto max-w-3xl space-y-4', data.accommodations?.large_text && 'text-lg [&_.text-sm]:text-base [&_.text-xs]:text-sm')} data-large-text={data.accommodations?.large_text || undefined}>
       <Link to="/mis-actividades" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm"><ArrowLeft className="size-4" /> Mis actividades</Link>
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{data.title}</h1>
         <p className="text-muted-foreground text-sm">{data.subject} · {data.teacher} · {data.assessment_period} · {formatWeight(data.weight)}</p>
         {data.description && <p className="mt-2 text-sm">{data.description}</p>}
+        {data.accommodations && (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <Badge variant="secondary">Ajustes de su PIAR</Badge>
+            {data.accommodations.read_aloud && data.description && <ReadAloud text={`${data.title}. ${data.description}`} label="Escuchar la actividad" />}
+          </div>
+        )}
       </div>
       {data.kind === 'submission' ? <SubmissionForm data={data} /> : <QuizRunner data={data} />}
     </div>
@@ -113,14 +120,14 @@ function QuizRunner({ data }: { data: Extract<StudentActivityDetail, { kind: 'qu
   const { quiz, state, attempt } = data
 
   if (state === 'submitted' && attempt) return <QuizResult attempt={attempt} showResults={quiz.show_results || data.closed} />
-  if (state === 'in_progress' && attempt) return <QuizForm key={attempt.id} attempt={attempt} onSave={(answers, submit) => answer.mutateAsync({ answers, submit })} />
+  if (state === 'in_progress' && attempt) return <QuizForm key={attempt.id} attempt={attempt} readAloud={!!data.accommodations?.read_aloud} onSave={(answers, submit) => answer.mutateAsync({ answers, submit })} />
 
   return (
     <Card>
       <CardContent className="space-y-3 text-sm">
         <ul className="text-muted-foreground space-y-1">
           <li>{quiz.questions_count} preguntas · {formatScore(quiz.total_points, 1)} puntos</li>
-          <li>{quiz.time_limit_minutes ? `Tiempo: ${quiz.time_limit_minutes} minutos desde que la inicie` : 'Sin límite de tiempo'}{quiz.closes_at && ` · cierra el ${formatDate(quiz.closes_at, true)}`}</li>
+          <li>{quiz.time_limit_minutes ? `Tiempo: ${quiz.time_limit_minutes + extraMinutes(quiz.time_limit_minutes, data.accommodations?.extra_time_pct)} minutos desde que la inicie` : 'Sin límite de tiempo'}{quiz.time_limit_minutes && data.accommodations?.extra_time_pct ? ` (incluye ${extraMinutes(quiz.time_limit_minutes, data.accommodations.extra_time_pct)} minutos adicionales de su PIAR)` : ''}{quiz.closes_at && ` · cierra el ${formatDate(quiz.closes_at, true)}`}</li>
           <li>Solo tiene un intento. Sus respuestas se guardan mientras avanza.</li>
         </ul>
         {quiz.instructions && <p>{quiz.instructions}</p>}
@@ -136,7 +143,7 @@ function QuizRunner({ data }: { data: Extract<StudentActivityDetail, { kind: 'qu
 
 type Answers = Record<number, number | boolean | string | null>
 
-function QuizForm({ attempt, onSave }: { attempt: Attempt; onSave: (a: Answers, submit: boolean) => Promise<unknown> }) {
+function QuizForm({ attempt, onSave, readAloud = false }: { attempt: Attempt; readAloud?: boolean; onSave: (a: Answers, submit: boolean) => Promise<unknown> }) {
   const [answers, setAnswers] = useState<Answers>(() => Object.fromEntries(attempt.questions.map((q) => [q.id, q.answer])))
   const [confirm, setConfirm] = useState(false)
   const [sending, setSending] = useState(false)
@@ -204,6 +211,11 @@ function QuizForm({ attempt, onSave }: { attempt: Attempt; onSave: (a: Answers, 
               <CardContent className="space-y-3">
                 <fieldset>
                   <legend className="mb-3 font-medium">{i + 1}. {q.prompt} <span className="text-muted-foreground text-xs font-normal">({formatScore(q.points, 1)} pt)</span></legend>
+                  {readAloud && (
+                    <div className="mb-3">
+                      <ReadAloud text={[q.prompt, ...(q.type === 'single' ? q.options!.map((o, k) => `Opción ${k + 1}: ${o.text}`) : q.type === 'true_false' ? ['Verdadero o falso'] : [])].join('. ')} label={`Escuchar la pregunta ${i + 1}`} />
+                    </div>
+                  )}
                   {q.type === 'single' && (
                     <div className="space-y-2">
                       {q.options!.map((o) => (
