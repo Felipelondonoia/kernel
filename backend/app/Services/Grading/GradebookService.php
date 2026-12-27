@@ -7,11 +7,14 @@ use App\Models\Assessment;
 use App\Models\AssessmentPeriod;
 use App\Models\Grade;
 use App\Models\GradeHistory;
+use App\Models\GradeHomologation;
 use App\Models\GradingScale;
 use App\Models\StudentSubjectEnrollment;
 use App\Models\SubjectOffering;
+use App\Models\Submission;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\Evaluation\PeriodOverrides;
 use App\Support\InstitutionContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
@@ -28,7 +31,7 @@ use Illuminate\Validation\ValidationException;
  */
 class GradebookService
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly PeriodOverrides $overrides) {}
 
     public function calculator(int $institutionId): GradeCalculator
     {
@@ -93,6 +96,9 @@ class GradebookService
             ->groupBy('student_subject_enrollment_id');
         $weights = $assessments->pluck('weight', 'id')->map(fn ($w) => (float) $w)->all();
         $canEdit = $this->canEdit($user, $offering);
+        $overrides = $this->overrides->forSses($students->pluck('id'));
+        $assessments->loadMissing(['rubric:id,assessment_id', 'quiz:id,assessment_id,published_at']);
+        $submissions = Submission::whereIn('assessment_id', $assessments->pluck('id'))->groupBy('assessment_id')->selectRaw('assessment_id, COUNT(*) n')->pluck('n', 'assessment_id');
 
         return [
             'offering' => $this->offeringInfo($offering),
@@ -102,11 +108,14 @@ class GradebookService
                 'id' => $a->id, 'title' => $a->title, 'category' => $a->category, 'weight' => (float) $a->weight,
                 'due_date' => $a->due_date?->toDateString(), 'position' => $a->position,
                 'graded_count' => $grades->flatten()->where('assessment_id', $a->id)->whereNotNull('score')->count(),
+                'description' => $a->description, 'accepts_submissions' => $a->accepts_submissions,
+                'has_rubric' => $a->rubric !== null, 'quiz' => $a->quiz ? ['published' => $a->quiz->published_at !== null] : null,
+                'submissions_count' => (int) ($submissions[$a->id] ?? 0),
             ])->values(),
             'weight_total' => round(array_sum($weights), 2),
-            'students' => $students->map(function (StudentSubjectEnrollment $sse) use ($grades, $weights, $calc) {
+            'students' => $students->map(function (StudentSubjectEnrollment $sse) use ($grades, $weights, $calc, $overrides, $period) {
                 $mine = ($grades[$sse->id] ?? collect())->keyBy('assessment_id');
-                $result = $calc->periodScore($weights, $mine->map(fn ($g) => $g->score)->all());
+                $result = PeriodOverrides::apply($calc->periodScore($weights, $mine->map(fn ($g) => $g->score)->all()), $overrides[$sse->id][$period->id] ?? null);
 
                 return [
                     'sse_id' => $sse->id,
@@ -136,6 +145,7 @@ class GradebookService
 
         $assessmentIds = Assessment::where('subject_offering_id', $offering->id)->where('assessment_period_id', $period->id)->pluck('id')->all();
         $studentIds = $this->students($offering)->pluck('id')->all();
+        $homologated = GradeHomologation::whereIn('student_subject_enrollment_id', $studentIds)->where('assessment_period_id', $period->id)->pluck('student_subject_enrollment_id')->all();
         $errors = [];
         foreach ($items as $i => $item) {
             if (! in_array((int) $item['assessment_id'], $assessmentIds, true)) {
@@ -143,6 +153,8 @@ class GradebookService
             }
             if (! in_array((int) $item['student_subject_enrollment_id'], $studentIds, true)) {
                 $errors["grades.$i.student_subject_enrollment_id"] = ['El estudiante no está inscrito en esta asignatura.'];
+            } elseif (in_array((int) $item['student_subject_enrollment_id'], $homologated, true)) {
+                $errors["grades.$i.student_subject_enrollment_id"] = ['El estudiante tiene la nota de este corte homologada; no se registran actividades.'];
             }
             if ($item['score'] !== null && ($msg = $calc->validationError((float) $item['score']))) {
                 $errors["grades.$i.score"] = [$msg];
@@ -197,17 +209,18 @@ class GradebookService
         $assessments = Assessment::where('subject_offering_id', $offering->id)->get()->groupBy('assessment_period_id');
         $students = $this->students($offering);
         $grades = Grade::whereIn('assessment_id', $assessments->flatten()->pluck('id'))->get()->groupBy('student_subject_enrollment_id');
+        $overrides = $this->overrides->forSses($students->pluck('id'));
 
         return [
             'offering' => $this->offeringInfo($offering),
             'assessment_periods' => $periods->map(fn ($p) => $this->periodInfo($p))->values(),
-            'students' => $students->map(function ($sse) use ($periods, $assessments, $grades, $calc) {
+            'students' => $students->map(function ($sse) use ($periods, $assessments, $grades, $calc, $overrides) {
                 $mine = ($grades[$sse->id] ?? collect())->pluck('score', 'assessment_id')->all();
-                $perPeriod = $periods->map(function ($p) use ($assessments, $mine, $calc) {
+                $perPeriod = $periods->map(function ($p) use ($assessments, $mine, $calc, $overrides, $sse) {
                     $weights = ($assessments[$p->id] ?? collect())->pluck('weight', 'id')->map(fn ($w) => (float) $w)->all();
-                    $r = $calc->periodScore($weights, $mine);
+                    $r = PeriodOverrides::apply($calc->periodScore($weights, $mine), $overrides[$sse->id][$p->id] ?? null);
 
-                    return ['assessment_period_id' => $p->id, 'weight' => (float) $p->weight, 'score' => $r['score'], 'complete' => $r['complete'], 'level' => $calc->level($r['score'])];
+                    return ['assessment_period_id' => $p->id, 'weight' => (float) $p->weight, 'score' => $r['score'], 'complete' => $r['complete'], 'level' => $calc->level($r['score']), 'override' => $r['override']];
                 })->values();
                 $final = $calc->finalScore($perPeriod->map(fn ($x) => ['weight' => $x['weight'], 'score' => $x['score'], 'complete' => $x['complete']])->all());
 
@@ -220,6 +233,25 @@ class GradebookService
             })->values(),
             'scale' => $this->scaleInfo(GradingScale::defaultFor($offering->institution_id)),
         ];
+    }
+
+    /**
+     * Registra la nota de una actividad que calcula el sistema (prueba en línea), con su historial.
+     * Quien llama valida permisos; aquí solo se exige que el corte siga abierto.
+     */
+    public function record(Assessment $assessment, int $sseId, ?float $score, ?int $byUserId, ?string $reason = null): void
+    {
+        $assessment->loadMissing(['offering.period', 'assessmentPeriod']);
+        $this->assertOpen($assessment->offering, $assessment->assessmentPeriod);
+        DB::transaction(function () use ($assessment, $sseId, $score, $byUserId, $reason) {
+            $grade = Grade::firstOrNew(['assessment_id' => $assessment->id, 'student_subject_enrollment_id' => $sseId]);
+            $old = $grade->exists ? $grade->score : null;
+            if ($grade->exists && $old === $score) {
+                return;
+            }
+            $grade->fill(['score' => $score, 'recorded_by' => $byUserId])->save();
+            GradeHistory::create(['grade_id' => $grade->id, 'old_score' => $old, 'new_score' => $score, 'changed_by' => $byUserId, 'reason' => $reason]);
+        });
     }
 
     public function assertOpen(SubjectOffering $offering, AssessmentPeriod $period): void

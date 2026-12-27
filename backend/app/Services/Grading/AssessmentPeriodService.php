@@ -7,6 +7,7 @@ use App\Models\AcademicPeriod;
 use App\Models\Assessment;
 use App\Models\AssessmentPeriod;
 use App\Models\Grade;
+use App\Models\GradeHomologation;
 use App\Models\StudentSubjectEnrollment;
 use App\Models\SubjectOffering;
 use App\Models\User;
@@ -72,13 +73,15 @@ class AssessmentPeriodService
             ->where('academic_period_id', $period->academic_period_id)->where('status', 'active')->whereNotNull('academic_group_id')->get();
         $weights = Assessment::where('assessment_period_id', $period->id)->groupBy('subject_offering_id')
             ->selectRaw('subject_offering_id, SUM(weight) w, COUNT(*) n')->get()->keyBy('subject_offering_id');
+        // Los estudiantes con nota homologada en el corte no necesitan notas por actividad.
+        $homologated = GradeHomologation::where('assessment_period_id', $period->id)->pluck('student_subject_enrollment_id');
         $students = StudentSubjectEnrollment::where('status', 'active')->whereHas('enrollment', fn ($q) => $q->where('status', 'enrolled'))
-            ->whereIn('subject_offering_id', $offerings->pluck('id'))->groupBy('subject_offering_id')
+            ->whereIn('subject_offering_id', $offerings->pluck('id'))->whereNotIn('id', $homologated)->groupBy('subject_offering_id')
             ->selectRaw('subject_offering_id, COUNT(*) n')->pluck('n', 'subject_offering_id');
         $graded = Grade::join('assessments', 'assessments.id', '=', 'grades.assessment_id')
             ->join('student_subject_enrollments as sse', 'sse.id', '=', 'grades.student_subject_enrollment_id')
             ->where('assessments.assessment_period_id', $period->id)->whereNull('assessments.deleted_at')
-            ->whereNotNull('grades.score')->where('sse.status', 'active')
+            ->whereNotNull('grades.score')->where('sse.status', 'active')->whereNotIn('sse.id', $homologated)
             ->groupBy('assessments.subject_offering_id')
             ->selectRaw('assessments.subject_offering_id, COUNT(*) n')->pluck('n', 'subject_offering_id');
 

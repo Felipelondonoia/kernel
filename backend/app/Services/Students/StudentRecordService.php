@@ -14,6 +14,7 @@ use App\Models\Student;
 use App\Models\StudentObservation;
 use App\Models\StudentSubjectEnrollment;
 use App\Models\User;
+use App\Services\Evaluation\PeriodOverrides;
 use App\Services\Grading\GradebookService;
 use App\Services\Grading\GradeCalculator;
 use Illuminate\Support\Facades\Gate;
@@ -29,7 +30,7 @@ class StudentRecordService
         'student_code' => 'código', 'admission_date' => 'fecha de ingreso', 'previous_school' => 'colegio anterior', 'profile' => 'salud y contexto',
     ];
 
-    public function __construct(private readonly GradebookService $gradebook) {}
+    public function __construct(private readonly GradebookService $gradebook, private readonly PeriodOverrides $overrides) {}
 
     /**
      * Notas de la matrícula: por asignatura, la nota de cada corte y la definitiva (proyectada si falta).
@@ -51,21 +52,22 @@ class StudentRecordService
         }
         $assessments = Assessment::whereIn('subject_offering_id', $sses->pluck('subject_offering_id'))->get()->groupBy('subject_offering_id');
         $grades = Grade::whereIn('student_subject_enrollment_id', $sses->pluck('id'))->get()->groupBy('student_subject_enrollment_id');
+        $overrides = $this->overrides->forSses($sses->pluck('id'));
 
         return [
             'academic_period_id' => $enrollment->academic_period_id,
             'published_only' => $publishedOnly,
             'assessment_periods' => $periods->map(fn ($p) => $this->gradebook->periodInfo($p))->values(),
             'scale' => $this->gradebook->scaleInfo($scale),
-            'subjects' => $sses->map(function (StudentSubjectEnrollment $sse) use ($periods, $assessments, $grades, $calc, $publishedOnly) {
+            'subjects' => $sses->map(function (StudentSubjectEnrollment $sse) use ($periods, $assessments, $grades, $calc, $publishedOnly, $overrides) {
                 $mine = ($grades[$sse->id] ?? collect())->pluck('score', 'assessment_id')->all();
                 $byPeriod = ($assessments[$sse->subject_offering_id] ?? collect())->groupBy('assessment_period_id');
-                $rows = $periods->map(function ($p) use ($byPeriod, $mine, $calc, $publishedOnly) {
+                $rows = $periods->map(function ($p) use ($byPeriod, $mine, $calc, $publishedOnly, $overrides, $sse) {
                     $hidden = $publishedOnly && ! $p->isClosed();
                     $weights = ($byPeriod[$p->id] ?? collect())->pluck('weight', 'id')->map(fn ($w) => (float) $w)->all();
-                    $r = $hidden ? ['score' => null, 'complete' => false] : $calc->periodScore($weights, $mine);
+                    $r = $hidden ? ['score' => null, 'complete' => false, 'override' => null] : PeriodOverrides::apply($calc->periodScore($weights, $mine), $overrides[$sse->id][$p->id] ?? null);
 
-                    return ['assessment_period_id' => $p->id, 'weight' => (float) $p->weight, 'score' => $r['score'], 'complete' => $r['complete'], 'level' => $calc->level($r['score']), 'hidden' => $hidden];
+                    return ['assessment_period_id' => $p->id, 'weight' => (float) $p->weight, 'score' => $r['score'], 'complete' => $r['complete'], 'level' => $calc->level($r['score']), 'hidden' => $hidden, 'override' => $r['override']];
                 })->values();
                 $final = $calc->finalScore($rows->map(fn ($x) => ['weight' => $x['weight'], 'score' => $x['score'], 'complete' => $x['complete']])->all());
                 $teacher = $sse->offering->leadAssignment?->teacher;

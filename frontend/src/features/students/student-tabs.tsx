@@ -21,6 +21,7 @@ import { formatScore, levelTone } from '@/features/grades/grade-logic'
 import { useObservations, useSaveObservation, useStudentGrades, useTimeline } from './api'
 import { applyNestedErrors, clean, errorAt, formatDate, today } from './form-utils'
 import { ETHNIC_GROUPS, OBSERVATION_TYPES } from './labels'
+import { OverrideTag } from '@/features/evaluation/override-tag'
 import type { Observation, Student } from './types'
 
 // ── Notas ──────────────────────────────────────────────────
@@ -80,6 +81,7 @@ export function GradesTab({ student }: { student: Student }) {
                           {formatScore(p.score, dec)}{!p.complete && '*'}
                         </span>
                       )}
+                      {!p.hidden && <OverrideTag override={p.override} decimals={dec} className="ml-1" />}
                     </TableCell>
                   ))}
                   <TableCell className="text-center">

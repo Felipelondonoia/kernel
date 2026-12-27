@@ -75,6 +75,23 @@ export const routes: RouteObject[] = [
             children: [
               { path: '/calificaciones', ...page(async () => ({ Component: (await import('@/features/grades/grades-page')).GradesPage })) },
               { path: '/calificaciones/:id', ...page(async () => ({ Component: (await import('@/features/grades/gradebook-page')).GradebookPage })) },
+              { path: '/calificaciones/:id/actividad', element: <Navigate to=".." relative="path" replace /> },
+              { path: '/calificaciones/:id/actividad/:assessmentId', ...page(async () => ({ Component: (await import('@/features/evaluation/activity-page')).ActivityPage })) },
+            ],
+          },
+          {
+            element: <RequirePermission permission={['evaluation.manage', 'evaluation.view', 'evaluation.homologate']} />,
+            children: [
+              { path: '/evaluacion', ...page(async () => ({ Component: (await import('@/features/evaluation/evaluation-page')).EvaluationPage })) },
+              { path: '/evaluacion/homologaciones', element: <Navigate to="/evaluacion?vista=homologaciones" replace /> },
+              { path: '/evaluacion/homologaciones/:studentId', ...page(async () => ({ Component: (await import('@/features/evaluation/homologation-page')).HomologationPage })) },
+            ],
+          },
+          {
+            element: <RequirePermission permission={['evaluation.submit']} />,
+            children: [
+              { path: '/mis-actividades', ...page(async () => ({ Component: (await import('@/features/evaluation/my-activities-page')).MyActivitiesPage })) },
+              { path: '/mis-actividades/:id', ...page(async () => ({ Component: (await import('@/features/evaluation/my-activity-page')).MyActivityPage })) },
             ],
           },
           {

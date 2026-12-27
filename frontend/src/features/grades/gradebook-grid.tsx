@@ -1,5 +1,7 @@
 import { useMemo, useRef } from 'react'
-import { MoreVertical, Pencil, Send, Trash2 } from 'lucide-react'
+import { Link } from 'react-router'
+import { ClipboardCheck, FileInput, ListChecks, MoreVertical, Pencil, Send, Trash2 } from 'lucide-react'
+import { OverrideTag } from '@/features/evaluation/override-tag'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -35,8 +37,10 @@ export function GradebookGrid({ book, drafts, onDraft, onEditAssessment, onDelet
           const v = effectiveScore(book, drafts, s.sse_id, a.id)
           scores[a.id] = v === undefined ? null : v
         }
-        const result = periodScore(weights, scores, scale)
-        return { ...s, live: { ...result, level: levelOf(result.score, scale), passes: passes(result.score, scale) } }
+        // Si el corte está homologado o recuperado, vale la nota del servidor y no el cálculo de la planilla.
+        const override = s.period.override ?? null
+        const result = override ? { score: override.score, graded_weight: 100, total_weight: 100, complete: true } : periodScore(weights, scores, scale)
+        return { ...s, live: { ...result, override, level: levelOf(result.score, scale), passes: passes(result.score, scale) } }
       }),
     [students, assessments, book, drafts, weights, scale],
   )
@@ -100,6 +104,7 @@ export function GradebookGrid({ book, drafts, onDraft, onEditAssessment, onDelet
                       <span className="tabular-nums">{formatWeight(a.weight)}</span>
                       {a.category && <span>· {CATEGORY_LABELS[a.category]}</span>}
                     </div>
+                    <ActivityTools a={a} offeringId={book.offering.id} />
                   </div>
                   {editable && (
                     <DropdownMenu>
@@ -109,6 +114,11 @@ export function GradebookGrid({ book, drafts, onDraft, onEditAssessment, onDelet
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
+                        <DropdownMenuItem asChild>
+                          <Link to={`/calificaciones/${book.offering.id}/actividad/${a.id}`}>
+                            <ListChecks /> Evaluar (rúbrica, entregas, prueba)
+                          </Link>
+                        </DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => onEditAssessment(a)}>
                           <Pencil /> Editar
                         </DropdownMenuItem>
@@ -190,6 +200,7 @@ export function GradebookGrid({ book, drafts, onDraft, onEditAssessment, onDelet
                 <div className="flex items-center gap-2">
                   <span className={cn('w-8 text-right font-semibold tabular-nums', row.live.passes === false && 'text-destructive')}>{formatScore(row.live.score, scale.decimals) || '—'}</span>
                   {row.live.level && <Badge className={cn('border-transparent', levelTone(row.live.level))}>{row.live.level}</Badge>}
+                  <OverrideTag override={row.live.override} decimals={scale.decimals} />
                   {row.live.score !== null && !row.live.complete && (
                     <span className="text-muted-foreground text-xs" title={`Calculada con ${row.live.graded_weight} % de las actividades`}>
                       parcial
@@ -219,6 +230,25 @@ export function GradebookGrid({ book, drafts, onDraft, onEditAssessment, onDelet
           </tr>
         </tfoot>
       </table>
+    </div>
+  )
+}
+
+/** Íconos de las herramientas de evaluación activas en una actividad; enlazan a su página. */
+function ActivityTools({ a, offeringId }: { a: Assessment; offeringId: number }) {
+  const tools = [
+    a.accepts_submissions && { key: 'entregas', icon: FileInput, label: `Entregas${a.submissions_count ? ` (${a.submissions_count})` : ''}` },
+    a.quiz && { key: 'prueba', icon: ClipboardCheck, label: a.quiz.published ? 'Prueba en línea' : 'Prueba en línea (borrador)' },
+    a.has_rubric && { key: 'rubrica', icon: ListChecks, label: 'Rúbrica' },
+  ].filter(Boolean) as { key: string; icon: typeof FileInput; label: string }[]
+  if (!tools.length) return null
+  return (
+    <div className="mt-1 flex gap-1">
+      {tools.map((t) => (
+        <Link key={t.key} to={`/calificaciones/${offeringId}/actividad/${a.id}?vista=${t.key}`} title={t.label} aria-label={`${t.label}: ${a.title}`} className="text-muted-foreground hover:text-primary">
+          <t.icon className="size-3.5" />
+        </Link>
+      ))}
     </div>
   )
 }

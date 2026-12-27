@@ -55,6 +55,8 @@ export interface AssessmentInput {
   category: Category | null
   weight: number
   due_date: string | null
+  description?: string | null
+  accepts_submissions?: boolean
 }
 
 export function useAssessmentMutations() {

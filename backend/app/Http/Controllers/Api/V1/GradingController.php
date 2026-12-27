@@ -293,6 +293,7 @@ class GradingController extends Controller
             'weight' => [$req, 'numeric', 'min:1', 'max:100'],
             'due_date' => ['nullable', 'date'],
             'description' => ['nullable', 'string', 'max:1000'],
+            'accepts_submissions' => ['sometimes', 'boolean'],
             'lesson_plan_unit_id' => ['nullable', 'integer'],
         ];
     }
@@ -305,6 +306,6 @@ class GradingController extends Controller
     private function assessmentInfo(Assessment $a): array
     {
         return ['id' => $a->id, 'title' => $a->title, 'category' => $a->category, 'weight' => (float) $a->weight, 'due_date' => $a->due_date?->toDateString(), 'position' => $a->position,
-            'description' => $a->description, 'lesson_plan_unit_id' => $a->lesson_plan_unit_id];
+            'description' => $a->description, 'lesson_plan_unit_id' => $a->lesson_plan_unit_id, 'accepts_submissions' => (bool) $a->accepts_submissions];
     }
 }

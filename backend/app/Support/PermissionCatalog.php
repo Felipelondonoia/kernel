@@ -126,6 +126,12 @@ final class PermissionCatalog
             'create' => 'Planear las asignaturas que tiene asignadas',
             'review' => 'Aprobar o devolver planeaciones',
         ]],
+        'evaluation' => ['label' => 'Evaluación', 'actions' => [
+            'manage' => 'Rúbricas, pruebas, entregas y recuperaciones de sus asignaturas',
+            'view' => 'Consultar recuperaciones y homologaciones de todo el colegio',
+            'homologate' => 'Registrar notas homologadas de estudiantes trasladados',
+            'submit' => 'Entregar trabajos y presentar pruebas en línea',
+        ]],
         'reports' => ['label' => 'Reportes', 'actions' => [
             'view' => 'Consultar reportes', 'export' => 'Descargar reportes',
         ]],
@@ -177,7 +183,7 @@ final class PermissionCatalog
                 'dashboard.view', 'dashboard.view_institutional', 'users.view', 'audit.view',
                 'followups.view_confidential', 'students.view_sensitive', 'announcements.create', 'announcements.update',
                 'messages.send', 'messages.contact_any',
-                'coexistence.view', 'documents.view', 'documents.issue', 'documents.revoke', 'planning.view', 'planning.review',
+                'coexistence.view', 'documents.view', 'documents.issue', 'documents.revoke', 'planning.view', 'planning.review', 'evaluation.view',
                 'students.export', 'teachers.export', 'enrollments.export', 'attendance.export', 'grades.export',
             ]),
 
@@ -192,7 +198,7 @@ final class PermissionCatalog
                 'followups.create', 'followups.update', 'followups.view_confidential', 'students.view_sensitive',
                 'announcements.create', 'announcements.update', 'messages.send', 'messages.contact_any',
                 'coexistence.view', 'coexistence.create', 'coexistence.manage',
-                'documents.view', 'documents.issue', 'documents.comment', 'planning.view', 'planning.review',
+                'documents.view', 'documents.issue', 'documents.comment', 'planning.view', 'planning.review', 'evaluation.view', 'evaluation.homologate',
             ]),
 
             RoleName::AcademicSecretary->value => [
@@ -202,7 +208,7 @@ final class PermissionCatalog
                 'enrollments.view', 'enrollments.create', 'enrollments.update', 'enrollments.delete', 'enrollments.export',
                 'schedules.view', 'attendance.view', 'grades.view', 'leave_requests.view',
                 'announcements.view', 'announcements.create', 'reports.view', 'reports.export',
-                'documents.view', 'documents.issue', 'messages.send', 'messages.contact_any',
+                'documents.view', 'documents.issue', 'messages.send', 'messages.contact_any', 'evaluation.view', 'evaluation.homologate',
             ],
 
             RoleName::Teacher->value => [
@@ -212,13 +218,13 @@ final class PermissionCatalog
                 'activities.delete', 'leave_requests.view_own', 'leave_requests.create',
                 'followups.view_own', 'followups.create', 'announcements.view', 'reports.view',
                 'coexistence.view_own', 'coexistence.create', 'documents.comment',
-                'announcements.create_own', 'messages.send', 'planning.create',
+                'announcements.create_own', 'messages.send', 'planning.create', 'evaluation.manage',
             ],
 
             RoleName::Student->value => [
                 'dashboard.view', 'portal.view', 'students.view_own', 'enrollments.view_own', 'schedules.view_own',
                 'attendance.view_own', 'grades.view_own', 'activities.view_own',
-                'leave_requests.view_own', 'leave_requests.create', 'announcements.view', 'documents.view_own',
+                'leave_requests.view_own', 'leave_requests.create', 'announcements.view', 'documents.view_own', 'evaluation.submit',
             ],
 
             RoleName::Guardian->value => [

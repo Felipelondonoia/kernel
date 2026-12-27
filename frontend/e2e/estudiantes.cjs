@@ -16,7 +16,7 @@ const BASE = 'http://localhost:5173';
   const shot = (page, name) => page.screenshot({ path: path.join(OUT, `estudiantes-${name}.png`) });
 
   const session = async (email) => {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 950 }, deviceScaleFactor: 1 });
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 950 }, deviceScaleFactor: 1, timezoneId: 'America/Bogota', locale: 'es-CO' });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(BASE + '/login');

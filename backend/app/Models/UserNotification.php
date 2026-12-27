@@ -13,7 +13,7 @@ class UserNotification extends Model
     public const TYPES = [
         'message' => 'Mensaje', 'announcement' => 'Circular', 'absence' => 'Inasistencia', 'citation' => 'Citación',
         'grades_published' => 'Notas publicadas', 'report_card' => 'Boletín disponible',
-        'plan' => 'Planeación',
+        'plan' => 'Planeación', 'evaluation' => 'Evaluación',
     ];
 
     protected function casts(): array

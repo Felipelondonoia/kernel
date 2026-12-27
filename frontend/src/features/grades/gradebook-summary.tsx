@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useGradebookSummary } from './api'
+import { OverrideTag } from '@/features/evaluation/override-tag'
 import { formatScore, formatWeight, levelTone } from './grade-logic'
 
 /** Notas por corte y definitiva (proyectada mientras falten cortes o notas). */
@@ -44,6 +45,7 @@ export function GradebookSummaryTable({ offeringId }: { offeringId: number }) {
                   <td key={p.assessment_period_id} className={cn('border-r border-b px-3 py-1.5 text-center tabular-nums', p.score !== null && p.score < scale.passing_score && 'text-destructive')}>
                     {formatScore(p.score, scale.decimals) || <span className="text-muted-foreground">—</span>}
                     {p.score !== null && !p.complete && <span className="text-muted-foreground ml-1 text-xs">*</span>}
+                    <OverrideTag override={p.override} decimals={scale.decimals} className="ml-1" />
                   </td>
                 ))}
                 <td className="border-b px-3 py-1.5" data-testid="final-score">

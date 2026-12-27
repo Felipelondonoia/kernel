@@ -63,6 +63,19 @@ export interface Assessment {
   due_date: string | null
   position: number
   graded_count: number
+  description?: string | null
+  accepts_submissions?: boolean
+  has_rubric?: boolean
+  quiz?: { published: boolean } | null
+  submissions_count?: number
+}
+
+/** Nota de corte reemplazada por una recuperación o una homologación. */
+export interface PeriodOverride {
+  kind: 'recovery' | 'homologation'
+  score: number
+  original: number | null
+  detail: string | null
 }
 
 export interface PeriodResult {
@@ -72,6 +85,7 @@ export interface PeriodResult {
   complete: boolean
   level: string | null
   passes: boolean | null
+  override?: PeriodOverride | null
 }
 
 export interface StudentInfo {
@@ -103,7 +117,7 @@ export interface Gradebook {
 export interface SummaryRow {
   sse_id: number
   student: StudentInfo
-  periods: { assessment_period_id: number; weight: number; score: number | null; complete: boolean; level: string | null }[]
+  periods: { assessment_period_id: number; weight: number; score: number | null; complete: boolean; level: string | null; override?: PeriodOverride | null }[]
   final: { score: number | null; complete: boolean; level: string | null; passes: boolean | null }
 }
 

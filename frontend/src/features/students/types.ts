@@ -1,4 +1,4 @@
-import type { AssessmentPeriod, GradingScale } from '@/features/grades/types'
+import type { AssessmentPeriod, GradingScale, PeriodOverride } from '@/features/grades/types'
 
 export type StudentStatus = 'active' | 'withdrawn' | 'graduated' | 'inactive'
 
@@ -153,7 +153,7 @@ export interface StudentGradeSubject {
   subject: { code: string; name: string }
   group: string | null
   teacher: string | null
-  periods: { assessment_period_id: number; weight: number; score: number | null; complete: boolean; level: string | null; hidden: boolean }[]
+  periods: { assessment_period_id: number; weight: number; score: number | null; complete: boolean; level: string | null; hidden: boolean; override?: PeriodOverride | null }[]
   final: { score: number | null; complete: boolean; level: string | null; passes: boolean | null }
 }
 

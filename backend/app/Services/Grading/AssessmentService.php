@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 /** Actividades evaluativas: sus porcentajes dentro de un corte no pueden superar el 100 %. */
 class AssessmentService
 {
-    public const FIELDS = ['title', 'description', 'category', 'weight', 'due_date', 'lesson_plan_unit_id'];
+    public const FIELDS = ['title', 'description', 'accepts_submissions', 'category', 'weight', 'due_date', 'lesson_plan_unit_id'];
 
     public function __construct(
         private readonly GradebookService $gradebook,
@@ -56,6 +56,10 @@ class AssessmentService
             $this->plans->assertUnitFits($data['lesson_plan_unit_id'] !== null ? (int) $data['lesson_plan_unit_id'] : null, $assessment->subject_offering_id, $assessment->assessment_period_id);
         }
 
+        if (! empty($data['accepts_submissions']) && ! $assessment->accepts_submissions && $assessment->quiz()->exists()) {
+            throw new BusinessRuleException('La actividad es una prueba en línea; elimine la prueba para recibir entregas de archivos.', 'quiz_conflict');
+        }
+
         return DB::transaction(function () use ($assessment, $data) {
             SubjectOffering::whereKey($assessment->subject_offering_id)->lockForUpdate()->first();
             if (isset($data['weight'])) {
@@ -80,6 +84,9 @@ class AssessmentService
         $graded = $assessment->grades()->whereNotNull('score')->count();
         if ($graded > 0) {
             throw new BusinessRuleException("La actividad tiene {$graded} notas registradas. Bórrelas antes de eliminarla, o ajuste su porcentaje.", 'assessment_has_grades');
+        }
+        if ($assessment->submissions()->exists() || $assessment->quiz?->attempts()->exists()) {
+            throw new BusinessRuleException('Hay estudiantes que ya entregaron o presentaron esta actividad; no se puede eliminar.', 'assessment_has_work');
         }
         DB::transaction(function () use ($assessment) {
             $assessment->delete();
