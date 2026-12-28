@@ -15,6 +15,8 @@ use App\Services\Analytics\AnalyticsScope;
 use App\Services\Analytics\CommissionService;
 use App\Services\AuditLogger;
 use App\Services\Communication\NotificationService;
+use App\Services\Finance\FinanceService;
+use App\Services\Finance\FinanceSettings;
 use App\Services\Students\EnrollmentService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -279,6 +281,7 @@ class RenewalService
         $fixed = $groupId ? $groups->firstWhere('id', $groupId) ?? throw new BusinessRuleException('El grupo no es del año lectivo siguiente.', 'group_not_in_target') : null;
         $done = [];
         $errors = [];
+        $requireClearance = app(FinanceSettings::class)->get($inst)['require_clearance'];
         foreach ($renewals as $r) {
             $name = $r->student->person->full_name;
             try {
@@ -287,6 +290,9 @@ class RenewalService
                 }
                 if ($r->promotion === 'pending') {
                     throw new BusinessRuleException('coordinación debe resolver la promoción pendiente', 'promotion_unresolved');
+                }
+                if ($requireClearance && ($debt = app(FinanceService::class)->overdueBalance($r->student_id)) > 0) {
+                    throw new BusinessRuleException('no está a paz y salvo: saldo vencido de $ '.number_format($debt, 0, ',', '.'), 'not_cleared');
                 }
                 $group = $fixed ?? $this->pickGroup($groups, $r);
                 if (! $group) {

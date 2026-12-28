@@ -311,6 +311,27 @@ class DocumentService
         return $doc;
     }
 
+    /**
+     * Paz y salvo financiero (lo emite tesorería tras verificar que no hay saldo vencido).
+     * El módulo de Finanzas hace la verificación; aquí solo se arma y guarda el documento con su código QR.
+     */
+    public function issueClearance(User $user, Student $student, int $periodId, array $extra): IssuedDocument
+    {
+        $student->loadMissing('person');
+        $enrollment = Enrollment::with(['group.level'])->where('student_id', $student->id)->where('academic_period_id', $periodId)->latest('id')->first();
+        $year = AcademicPeriod::whereKey($periodId)->value('name');
+        $snapshot = [
+            ...$this->header($student->institution_id), 'student' => $this->studentBlock($student), 'year' => $year,
+            'group' => $enrollment ? ['code' => $enrollment->group->code, 'level' => $enrollment->group->level?->name] : null, ...$extra,
+        ];
+        $doc = DB::transaction(fn () => $this->store($user, 'clearance', $student, $snapshot, "Paz y salvo — {$year}", [
+            'enrollment_id' => $enrollment?->id, 'academic_period_id' => $periodId,
+        ]));
+        $this->audit->log('documents.certificate_issued', $doc, [], ['type' => 'clearance', 'number' => $doc->number, 'student_id' => $student->id]);
+
+        return $doc;
+    }
+
     // ---------------------------------------------------------------- Registro y verificación
 
     public function revoke(User $user, IssuedDocument $doc, string $reason): IssuedDocument

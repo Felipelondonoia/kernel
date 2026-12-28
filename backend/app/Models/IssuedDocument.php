@@ -16,10 +16,11 @@ class IssuedDocument extends Model
         'report_card' => 'Boletín de periodo',
         'study_certificate' => 'Constancia de estudio',
         'grades_certificate' => 'Certificado de notas',
+        'clearance' => 'Paz y salvo',
     ];
 
     /** Prefijo del consecutivo por tipo. */
-    public const PREFIX = ['report_card' => 'BOL', 'study_certificate' => 'CON', 'grades_certificate' => 'CER'];
+    public const PREFIX = ['report_card' => 'BOL', 'study_certificate' => 'CON', 'grades_certificate' => 'CER', 'clearance' => 'PYS'];
 
     protected $hidden = ['snapshot'];
 

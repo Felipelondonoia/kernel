@@ -147,6 +147,14 @@ final class PermissionCatalog
             'review' => 'Aprobar o devolver los PIAR',
             'acknowledge' => 'Confirmar como familia el acta de acuerdo',
         ]],
+        'finance' => ['label' => 'Finanzas y cartera', 'actions' => [
+            'view' => 'Consultar estados de cuenta, pagos y cartera',
+            'manage' => 'Configurar conceptos, tarifas, servicios, descuentos y becas',
+            'collect' => 'Registrar pagos, conciliar extractos, acuerdos de pago y paz y salvo',
+            'void' => 'Anular pagos y cobros',
+            'reports' => 'Informes de cartera y recaudo y exportación contable',
+            'view_own' => 'Ver el estado de cuenta de sus hijos',
+        ]],
         'admissions' => ['label' => 'Admisiones y matrícula', 'actions' => [
             'view' => 'Consultar aspirantes, renovaciones y cupos',
             'manage' => 'Revisar documentos, matricular aspirantes admitidos y renovaciones',
@@ -208,7 +216,7 @@ final class PermissionCatalog
                 'messages.send', 'messages.contact_any',
                 'coexistence.view', 'documents.view', 'documents.issue', 'documents.revoke', 'planning.view', 'planning.review', 'evaluation.view',
                 'analytics.view', 'analytics.alerts', 'analytics.reports', 'inclusion.view',
-                'admissions.view', 'admissions.decide', 'admissions.setup',
+                'admissions.view', 'admissions.decide', 'admissions.setup', 'finance.view', 'finance.reports',
                 'students.export', 'teachers.export', 'enrollments.export', 'attendance.export', 'grades.export',
             ]),
 
@@ -236,7 +244,7 @@ final class PermissionCatalog
                 'schedules.view', 'attendance.view', 'grades.view', 'leave_requests.view',
                 'announcements.view', 'announcements.create', 'reports.view', 'reports.export',
                 'documents.view', 'documents.issue', 'messages.send', 'messages.contact_any', 'evaluation.view', 'evaluation.homologate', 'analytics.reports',
-                'admissions.view', 'admissions.manage', 'admissions.interview',
+                'admissions.view', 'admissions.manage', 'admissions.interview', 'finance.view',
             ],
 
             RoleName::Teacher->value => [
@@ -259,7 +267,7 @@ final class PermissionCatalog
                 'dashboard.view', 'portal.view', 'students.view_own', 'enrollments.view_own', 'schedules.view_own',
                 'attendance.view_own', 'grades.view_own', 'activities.view_own', 'followups.view_own',
                 'leave_requests.view_own', 'leave_requests.create', 'announcements.view', 'coexistence.view_own',
-                'documents.view_own', 'messages.send', 'inclusion.view_own', 'inclusion.acknowledge', 'admissions.renew',
+                'documents.view_own', 'messages.send', 'inclusion.view_own', 'inclusion.acknowledge', 'admissions.renew', 'finance.view_own',
             ],
 
             RoleName::SchoolCounselor->value => [
@@ -268,6 +276,11 @@ final class PermissionCatalog
                 'coexistence.view', 'coexistence.create', 'coexistence.manage', 'coexistence.referrals',
                 'messages.send', 'messages.contact_any', 'analytics.alerts', 'analytics.followup', 'inclusion.view', 'inclusion.create', 'inclusion.review',
                 'admissions.view', 'admissions.interview',
+            ],
+
+            RoleName::Treasurer->value => [
+                'dashboard.view', 'students.view', 'enrollments.view', 'groups.view', 'academic_structure.view', 'announcements.view', 'messages.send', 'messages.contact_any',
+                'finance.view', 'finance.manage', 'finance.collect', 'finance.void', 'finance.reports', 'documents.view', 'admissions.view',
             ],
 
             RoleName::AdministrativeStaff->value => [

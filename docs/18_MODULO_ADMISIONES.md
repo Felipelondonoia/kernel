@@ -86,5 +86,5 @@ Cuentas: `secretaria@sige.test`, `coordinacion@sige.test`, `acudiente@sige.test`
 ## Pendiente
 
 - Firma digital del contrato de matrícula.
-- Cobro de la matrícula (llega con Finanzas).
+- ~~Cobro de la matrícula~~: hecho en Finanzas (las cuotas se generan al matricular y se puede exigir paz y salvo para renovar).
 - Aviso por correo o WhatsApp a las familias (hoy el aviso es en la campana de la plataforma).

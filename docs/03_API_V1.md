@@ -99,6 +99,10 @@ Ver la tabla de endpoints, reglas y códigos de error en `06_MODULO_DOCENTES_GRU
 
 Ver endpoints, formato de conflictos (409 `schedule_conflict`) y reglas en `07_MODULO_HORARIOS.md`.
 
+## Finanzas y cartera
+
+Ver endpoints, permisos y códigos de error en `19_MODULO_FINANZAS.md`.
+
 ## Notas para React Native
 
 - Usar el flujo de token (`device_name` = modelo del dispositivo) y guardar el token en `expo-secure-store`, nunca en `AsyncStorage`.

@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Enrollment;
 use App\Models\StudentObservation;
 use App\Models\User;
 use App\Policies\StudentPolicy;
 use App\Services\AuthenticationService;
+use App\Services\Finance\ChargeGenerator;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -24,6 +26,15 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Finanzas: al matricular a un estudiante se generan sus cuotas del año (si el año ya tiene tarifas).
+        Enrollment::created(function (Enrollment $e) {
+            try {
+                app(ChargeGenerator::class)->forEnrollment($e, auth()->id());
+            } catch (\Throwable $ex) {
+                report($ex);
+            }
+        });
+
         // Las anotaciones del observador se autorizan con las reglas de la ficha del estudiante.
         Gate::policy(StudentObservation::class, StudentPolicy::class);
 

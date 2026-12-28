@@ -97,6 +97,15 @@ export const routes: RouteObject[] = [
               { path: '/matricula/aspirantes/:applicantId', ...page(async () => ({ Component: (await import('@/features/admissions/applicant-page')).ApplicantPage })) },
             ],
           },
+          {
+            element: <RequirePermission permission="finance.view" />,
+            children: [
+              { path: '/finanzas', ...page(async () => ({ Component: (await import('@/features/finance/finance-page')).FinancePage })) },
+              { path: '/finanzas/estudiantes', element: <Navigate to="/finanzas?vista=cartera" replace /> },
+              { path: '/finanzas/estudiantes/:studentId', ...page(async () => ({ Component: (await import('@/features/finance/account-page')).AccountPage })) },
+            ],
+          },
+          { element: <RequirePermission permission="finance.view_own" />, children: [{ path: '/estado-de-cuenta', ...page(async () => ({ Component: (await import('@/features/finance/family-page')).FamilyAccountPage })) }] },
           { element: <RequirePermission permission="admissions.renew" />, children: [{ path: '/renovar-matricula', ...page(async () => ({ Component: (await import('@/features/admissions/family-renewal-page')).FamilyRenewalPage })) }] },
           {
             element: <RequirePermission permission={['analytics.view', 'analytics.view_own', 'analytics.alerts', 'analytics.reports']} />,

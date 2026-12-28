@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\CommunicationController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\EvaluationController;
+use App\Http\Controllers\Api\V1\FinanceController;
 use App\Http\Controllers\Api\V1\GradingController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\MasterScheduleController;
@@ -176,6 +177,40 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('lesson-plans/{plan}/review', [PlanningController::class, 'review'])->name('lesson_plans.review');
 
         // Evaluar
+        Route::prefix('finance')->name('finance.')->controller(FinanceController::class)->group(function () {
+            Route::get('overview', 'overview')->name('overview');
+            Route::get('portfolio', 'portfolio')->name('portfolio');
+            Route::get('portfolio/excel', 'portfolioExcel')->name('portfolio.excel');
+            Route::post('reminders', 'remind')->name('remind');
+            Route::get('payments', 'payments')->name('payments');
+            Route::get('payments/excel', 'paymentsExcel')->name('payments.excel');
+            Route::get('payments/{payment}/receipt', 'receipt')->name('receipt');
+            Route::post('payments/{payment}/void', 'voidPayment')->name('payments.void');
+            Route::get('students', 'search')->name('search');
+            Route::get('family', 'family')->name('family');
+            Route::get('students/{student}', 'account')->name('account');
+            Route::post('students/{student}/payments', 'pay')->name('pay');
+            Route::post('students/{student}/charges', 'addCharge')->name('charges.store');
+            Route::post('students/{student}/benefits', 'addBenefit')->name('benefits.store');
+            Route::put('students/{student}/subscriptions', 'subscriptions')->name('subscriptions');
+            Route::post('students/{student}/plans', 'createPlan')->name('plans.store');
+            Route::post('students/{student}/clearance', 'clearance')->name('clearance');
+            Route::post('charges/{charge}/void', 'voidCharge')->name('charges.void');
+            Route::delete('benefits/{benefit}', 'removeBenefit')->name('benefits.destroy');
+            Route::post('plans/{plan}/cancel', 'cancelPlan')->name('plans.cancel');
+            Route::get('statements', 'statements')->name('statements');
+            Route::post('statements', 'importStatement')->name('statements.import');
+            Route::get('statements/{statement}', 'statement')->name('statements.show');
+            Route::post('statements/{statement}/match-suggested', 'matchSuggested')->name('statements.match');
+            Route::post('bank-lines/{line}/match', 'matchLine')->name('lines.match');
+            Route::post('bank-lines/{line}/ignore', 'ignoreLine')->name('lines.ignore');
+            Route::get('configuration', 'configuration')->name('configuration');
+            Route::put('concepts', 'saveConcepts')->name('concepts');
+            Route::put('schedules', 'saveSchedules')->name('schedules');
+            Route::post('generate', 'generate')->name('generate');
+            Route::put('settings', 'saveSettings')->name('settings');
+            Route::post('late-fees', 'applyLateFees')->name('late-fees');
+        });
         Route::get('admissions/overview', [AdmissionController::class, 'overview'])->name('admissions.overview');
         Route::post('admissions/prepare-year', [AdmissionController::class, 'prepareYear'])->name('admissions.prepare');
         Route::put('admissions/settings', [AdmissionController::class, 'saveSettings'])->name('admissions.settings');
