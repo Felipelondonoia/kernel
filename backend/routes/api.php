@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AcademicCatalogController;
+use App\Http\Controllers\Api\V1\AdmissionController;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
@@ -41,6 +42,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // Verificación pública de documentos (código QR). Sin sesión; limitada para evitar enumeración.
     Route::get('public/documents/{code}', [DocumentController::class, 'verify'])
         ->middleware('throttle:30,1')->where('code', '[A-Za-z0-9-]{12,20}')->name('documents.verify');
+
+    // Pre-matrícula pública: sin sesión, con código de seguimiento y clave; limitada contra abuso.
+    Route::prefix('public/admissions/{institution:code}')->where(['code' => 'A\d{2}-[A-Za-z0-9]{6}'])->group(function () {
+        Route::get('/', [AdmissionController::class, 'publicOptions'])->middleware('throttle:admissions-read')->name('admissions.public.options');
+        Route::post('/', [AdmissionController::class, 'publicSubmit'])->middleware('throttle:admissions-submit')->name('admissions.public.submit');
+        Route::get('{code}', [AdmissionController::class, 'publicTrack'])->middleware('throttle:admissions-read')->name('admissions.public.track');
+        Route::post('{code}/documents', [AdmissionController::class, 'publicUpload'])->middleware('throttle:admissions-upload')->name('admissions.public.upload');
+    });
 
     Route::middleware(['auth:sanctum', 'active', 'throttle:api'])->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
@@ -166,6 +175,26 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('lesson-plans/{plan}/review', [PlanningController::class, 'review'])->name('lesson_plans.review');
 
         // Evaluar
+        Route::get('admissions/overview', [AdmissionController::class, 'overview'])->name('admissions.overview');
+        Route::post('admissions/prepare-year', [AdmissionController::class, 'prepareYear'])->name('admissions.prepare');
+        Route::put('admissions/settings', [AdmissionController::class, 'saveSettings'])->name('admissions.settings');
+        Route::put('admissions/requirements', [AdmissionController::class, 'saveRequirements'])->name('admissions.requirements');
+        Route::get('admissions/renewals', [AdmissionController::class, 'renewals'])->name('admissions.renewals');
+        Route::post('admissions/renewals/generate', [AdmissionController::class, 'generateRenewals'])->name('admissions.renewals.generate');
+        Route::post('admissions/renewals/enroll', [AdmissionController::class, 'enrollRenewals'])->name('admissions.renewals.enroll');
+        Route::patch('admissions/renewals/{renewal}', [AdmissionController::class, 'updateRenewal'])->name('admissions.renewals.update');
+        Route::get('admissions/family', [AdmissionController::class, 'family'])->name('admissions.family');
+        Route::post('admissions/renewals/{renewal}/answer', [AdmissionController::class, 'answerRenewal'])->name('admissions.renewals.answer');
+        Route::get('admissions/applicants', [AdmissionController::class, 'applicants'])->name('admissions.applicants');
+        Route::get('admissions/applicants/{applicant}', [AdmissionController::class, 'applicant'])->name('admissions.applicants.show');
+        Route::post('admissions/applicants/{applicant}/documents', [AdmissionController::class, 'staffUpload'])->name('admissions.applicants.upload');
+        Route::get('admissions/applicants/{applicant}/documents/{document}', [AdmissionController::class, 'applicantDocument'])->name('admissions.applicants.document');
+        Route::post('admissions/applicants/{applicant}/documents/{document}/review', [AdmissionController::class, 'reviewDocument'])->name('admissions.applicants.review');
+        Route::post('admissions/applicants/{applicant}/interview', [AdmissionController::class, 'interview'])->name('admissions.applicants.interview');
+        Route::post('admissions/applicants/{applicant}/decision', [AdmissionController::class, 'decide'])->name('admissions.applicants.decide');
+        Route::post('admissions/applicants/{applicant}/withdraw', [AdmissionController::class, 'withdrawApplicant'])->name('admissions.applicants.withdraw');
+        Route::post('admissions/applicants/{applicant}/enroll', [AdmissionController::class, 'enrollApplicant'])->name('admissions.applicants.enroll');
+        Route::get('admissions/enrollments/{enrollment}/sheet', [AdmissionController::class, 'sheet'])->name('admissions.sheet');
         Route::get('inclusion/piars', [PiarController::class, 'index'])->name('inclusion.index');
         Route::post('inclusion/analyze', [PiarController::class, 'analyze'])->name('inclusion.analyze');
         Route::get('inclusion/students/{student}', [PiarController::class, 'show'])->name('inclusion.show');

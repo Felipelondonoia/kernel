@@ -1,4 +1,4 @@
-import { HandHeart, ChartNoAxesCombined, CalendarCheck2, ListChecks, PencilRuler, Route as RouteIcon, CalendarRange, Megaphone, MessagesSquare, FileBadge, HeartHandshake, Inbox, BookOpen, Backpack, ClipboardCheck, Presentation, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, NotebookPen, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import { ClipboardPen, RefreshCcw, HandHeart, ChartNoAxesCombined, CalendarCheck2, ListChecks, PencilRuler, Route as RouteIcon, CalendarRange, Megaphone, MessagesSquare, FileBadge, HeartHandshake, Inbox, BookOpen, Backpack, ClipboardCheck, Presentation, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, NotebookPen, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
 
 export interface NavItem {
   path: string
@@ -38,6 +38,8 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/convivencia/remisiones', label: 'Remisiones', icon: Inbox, permissions: ['coexistence.referrals'], section: 'Académico' },
   { path: '/inclusion', label: 'Inclusión (PIAR)', icon: HandHeart, permissions: ['inclusion.view', 'inclusion.view_own', 'inclusion.create'], section: 'Académico' },
   { path: '/analitica', label: 'Analítica', icon: ChartNoAxesCombined, permissions: ['analytics.view', 'analytics.view_own', 'analytics.alerts', 'analytics.reports'], section: 'Académico' },
+  { path: '/matricula', label: 'Admisiones y matrícula', icon: ClipboardPen, permissions: ['admissions.view'], section: 'Académico' },
+  { path: '/renovar-matricula', label: 'Renovar matrícula', icon: RefreshCcw, permissions: ['admissions.renew'], section: 'Principal' },
   { path: '/documentos', label: 'Documentos', icon: FileBadge, permissions: ['documents.view', 'documents.issue', 'documents.comment'], section: 'Académico' },
   { path: '/aulas', label: 'Aulas y espacios', icon: DoorOpen, permissions: ['academic_structure.view'], section: 'Académico' },
   { path: '/asignaturas', label: 'Asignaturas', icon: BookOpen, permissions: ['academic_structure.view'], section: 'Académico' },
@@ -82,6 +84,9 @@ export const BREADCRUMB_LABELS: Record<string, string> = {
   documentos: 'Documentos',
   analitica: 'Analítica',
   inclusion: 'Inclusión (PIAR)',
+  matricula: 'Admisiones y matrícula',
+  aspirantes: 'Aspirantes',
+  'renovar-matricula': 'Renovar matrícula',
   mensajes: 'Mensajes',
   circulares: 'Circulares',
   nueva: 'Nueva',

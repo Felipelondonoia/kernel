@@ -38,7 +38,7 @@ const BASE = 'http://localhost:5173';
   await s.page.getByRole('heading', { name: 'Estudiantes' }).waitFor();
   await s.page.locator('tbody tr').first().waitFor();
   const total = (await s.api('GET', '/students?per_page=1')).body.meta.total;
-  check('secretaría ve todos los estudiantes', total === 210, `${total}`);
+  check('secretaría ve todos los estudiantes', total === 211, `${total}`);
   await shot(s.page, 'listado');
 
   await s.page.getByLabel('Buscar estudiante').fill('2026010');
@@ -119,7 +119,7 @@ const BASE = 'http://localhost:5173';
   await s.page.getByText(/2 de 2 filas válidas/).waitFor();
   await s.page.getByRole('button', { name: /Importar 2 estudiantes/ }).click();
   await s.page.getByText(/Se importaron 2 estudiantes/).waitFor();
-  check('importación válida crea 2 estudiantes', (await s.api('GET', '/students?per_page=1')).body.meta.total === 213);
+  check('importación válida crea 2 estudiantes', (await s.api('GET', '/students?per_page=1')).body.meta.total === 214);
   await shot(s.page, 'importar-ok');
 
   // ── Docente: solo sus grupos, sin salud; anota en el observador ─────

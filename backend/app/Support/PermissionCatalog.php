@@ -147,6 +147,14 @@ final class PermissionCatalog
             'review' => 'Aprobar o devolver los PIAR',
             'acknowledge' => 'Confirmar como familia el acta de acuerdo',
         ]],
+        'admissions' => ['label' => 'Admisiones y matrícula', 'actions' => [
+            'view' => 'Consultar aspirantes, renovaciones y cupos',
+            'manage' => 'Revisar documentos, matricular aspirantes admitidos y renovaciones',
+            'interview' => 'Programar entrevistas y registrar sus notas',
+            'decide' => 'Admitir o no admitir aspirantes y resolver la promoción pendiente',
+            'setup' => 'Preparar el año siguiente, requisitos y apertura de inscripciones',
+            'renew' => 'Confirmar como familia la renovación de matrícula',
+        ]],
         'reports' => ['label' => 'Reportes', 'actions' => [
             'view' => 'Consultar reportes', 'export' => 'Descargar reportes',
         ]],
@@ -200,6 +208,7 @@ final class PermissionCatalog
                 'messages.send', 'messages.contact_any',
                 'coexistence.view', 'documents.view', 'documents.issue', 'documents.revoke', 'planning.view', 'planning.review', 'evaluation.view',
                 'analytics.view', 'analytics.alerts', 'analytics.reports', 'inclusion.view',
+                'admissions.view', 'admissions.decide', 'admissions.setup',
                 'students.export', 'teachers.export', 'enrollments.export', 'attendance.export', 'grades.export',
             ]),
 
@@ -216,6 +225,7 @@ final class PermissionCatalog
                 'coexistence.view', 'coexistence.create', 'coexistence.manage',
                 'documents.view', 'documents.issue', 'documents.comment', 'planning.view', 'planning.review', 'evaluation.view', 'evaluation.homologate',
                 'analytics.view', 'analytics.alerts', 'analytics.followup', 'analytics.configure', 'analytics.reports', 'inclusion.view', 'inclusion.create', 'inclusion.review',
+                'admissions.view', 'admissions.manage', 'admissions.interview', 'admissions.decide', 'admissions.setup',
             ]),
 
             RoleName::AcademicSecretary->value => [
@@ -226,6 +236,7 @@ final class PermissionCatalog
                 'schedules.view', 'attendance.view', 'grades.view', 'leave_requests.view',
                 'announcements.view', 'announcements.create', 'reports.view', 'reports.export',
                 'documents.view', 'documents.issue', 'messages.send', 'messages.contact_any', 'evaluation.view', 'evaluation.homologate', 'analytics.reports',
+                'admissions.view', 'admissions.manage', 'admissions.interview',
             ],
 
             RoleName::Teacher->value => [
@@ -248,7 +259,7 @@ final class PermissionCatalog
                 'dashboard.view', 'portal.view', 'students.view_own', 'enrollments.view_own', 'schedules.view_own',
                 'attendance.view_own', 'grades.view_own', 'activities.view_own', 'followups.view_own',
                 'leave_requests.view_own', 'leave_requests.create', 'announcements.view', 'coexistence.view_own',
-                'documents.view_own', 'messages.send', 'inclusion.view_own', 'inclusion.acknowledge',
+                'documents.view_own', 'messages.send', 'inclusion.view_own', 'inclusion.acknowledge', 'admissions.renew',
             ],
 
             RoleName::SchoolCounselor->value => [
@@ -256,6 +267,7 @@ final class PermissionCatalog
                 'attendance.view', 'followups.view', 'followups.create', 'followups.view_confidential', 'announcements.view',
                 'coexistence.view', 'coexistence.create', 'coexistence.manage', 'coexistence.referrals',
                 'messages.send', 'messages.contact_any', 'analytics.alerts', 'analytics.followup', 'inclusion.view', 'inclusion.create', 'inclusion.review',
+                'admissions.view', 'admissions.interview',
             ],
 
             RoleName::AdministrativeStaff->value => [

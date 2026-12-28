@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             InstitutionSeeder::class,
             AcademicStructureSeeder::class,
             GradingSeeder::class,
+            AdmissionRequirementSeeder::class,
             DemoUserSeeder::class,
             DemoAcademicSeeder::class,
             DemoScheduleSeeder::class,
@@ -25,6 +26,7 @@ class DatabaseSeeder extends Seeder
             DemoEvaluationSeeder::class,
             DemoAnalyticsSeeder::class,
             DemoPiarSeeder::class,
+            DemoAdmissionsSeeder::class,
         ]);
     }
 }

@@ -12,6 +12,9 @@ export const routes: RouteObject[] = [
   // Pública: verificación de documentos por código QR (no requiere sesión).
   { path: '/verificar', ...page(async () => ({ Component: (await import('@/features/documents/verify-page')).VerifyPage })) },
   { path: '/verificar/:code', ...page(async () => ({ Component: (await import('@/features/documents/verify-page')).VerifyPage })) },
+  // Pública: pre-matrícula en línea de aspirantes nuevos (sin cuenta).
+  { path: '/inscripciones/:institution', ...page(async () => ({ Component: (await import('@/features/admissions/preregistration-page')).PreregistrationPage })) },
+  { path: '/inscripciones/:institution/seguimiento', ...page(async () => ({ Component: (await import('@/features/admissions/tracking-page')).TrackingPage })) },
   {
     element: <RedirectIfAuthenticated />,
     children: [{ path: '/login', element: <LoginPage /> }],
@@ -86,6 +89,14 @@ export const routes: RouteObject[] = [
               { path: '/inclusion/:studentId', ...page(async () => ({ Component: (await import('@/features/inclusion/piar-page')).PiarPage })) },
             ],
           },
+          {
+            element: <RequirePermission permission="admissions.view" />,
+            children: [
+              { path: '/matricula', ...page(async () => ({ Component: (await import('@/features/admissions/admissions-page')).AdmissionsPage })) },
+              { path: '/matricula/aspirantes/:applicantId', ...page(async () => ({ Component: (await import('@/features/admissions/applicant-page')).ApplicantPage })) },
+            ],
+          },
+          { element: <RequirePermission permission="admissions.renew" />, children: [{ path: '/renovar-matricula', ...page(async () => ({ Component: (await import('@/features/admissions/family-renewal-page')).FamilyRenewalPage })) }] },
           {
             element: <RequirePermission permission={['analytics.view', 'analytics.view_own', 'analytics.alerts', 'analytics.reports']} />,
             children: [{ path: '/analitica', ...page(async () => ({ Component: (await import('@/features/analytics/analytics-page')).AnalyticsPage })) }],
