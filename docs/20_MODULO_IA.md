@@ -2,7 +2,7 @@
 
 Servicio interno que redacta **borradores** para otros módulos. Una persona revisa y aprueba cada borrador: nada que proponga la IA se guarda ni se publica solo.
 
-Proveedor: **Anthropic (Claude)**, con el SDK oficial de PHP (`anthropic-ai/sdk`).
+Proveedores: **Anthropic (Claude)**, con el SDK oficial de PHP (`anthropic-ai/sdk`), u **OpenAI**, con su API REST. Se elige con `AI_DRIVER` en el `.env`.
 
 Menú: **Motor de IA** (`/motor-ia`), para rectoría, coordinación y la administración. Los botones de IA aparecen dentro de cada módulo, solo para quien tiene el permiso `ai.use`.
 
@@ -47,16 +47,27 @@ Sobre la retención de datos del proveedor:
 
 - El modelo por defecto (`claude-opus-5-6`) requiere que la organización de Anthropic tenga **retención de datos de 30 días**.
 - Si el colegio necesita **retención cero**, use `AI_MODEL=claude-opus-5-5`.
+- Con OpenAI aplican las políticas de datos de la API de OpenAI. Revíselas en su sitio antes de usarlo con datos reales. La anonimización es la misma con los dos proveedores.
 
 ## 3. Configuración del servidor
 
 En `backend/.env`:
 
 ```dotenv
+AI_DRIVER=anthropic           # anthropic u openai; «fake» solo para pruebas (respuestas de ejemplo, sin costo)
+
+# Con AI_DRIVER=anthropic
 ANTHROPIC_API_KEY=            # llave de API de la consola de Anthropic (platform.claude.com)
 AI_MODEL=claude-opus-5-6      # opcional; claude-opus-5-5 para retención cero
 AI_EFFORT=medium              # opcional: low, medium o high
-AI_DRIVER=anthropic           # «fake» solo para pruebas: respuestas de ejemplo, sin costo
+
+# Con AI_DRIVER=openai
+OPENAI_API_KEY=               # llave de API de platform.openai.com
+OPENAI_MODEL=gpt-4.1-mini     # opcional; cualquier modelo de OpenAI con salida estructurada
+
+# Opcional: precio propio en USD por millón de tokens (entrada y salida), si su modelo no está en la lista
+AI_PRICE_INPUT=
+AI_PRICE_OUTPUT=
 ```
 
 - La llave **solo** va en el `.env` del servidor. No se guarda en la base de datos ni la ve el navegador.
@@ -66,10 +77,16 @@ AI_DRIVER=anthropic           # «fake» solo para pruebas: respuestas de ejempl
 
 Detalles de la llamada:
 
-- Salida JSON con **esquema estricto** (*structured outputs*). Si el modelo no cumple el esquema, se reintenta una vez.
-- **Respaldo automático de modelo** del lado del proveedor si el modelo principal declina la solicitud.
-- Instrucciones del sistema en caché (*prompt caching*).
-- Hasta 2 reintentos ante errores de red, y 120 segundos de tiempo máximo.
+- Salida JSON con **esquema estricto** en ambos proveedores: *structured outputs* en Claude y `response_format` con `json_schema` estricto en OpenAI.
+- Con Claude:
+  - **respaldo automático de modelo** del lado del proveedor si el modelo principal declina la solicitud;
+  - instrucciones del sistema en caché (*prompt caching*);
+  - un reintento si la respuesta no cumple el esquema.
+- Con OpenAI:
+  - una negativa del modelo (`refusal`) se informa como «La IA no generó este borrador»;
+  - una cuenta sin saldo (`insufficient_quota`) muestra «La cuenta del proveedor de IA no tiene saldo»;
+  - un modelo inexistente o sin acceso muestra «Modelo no disponible».
+- Reintentos ante errores de red y 120 segundos de tiempo máximo.
 - Límite de **10 generaciones por minuto** por usuario.
 
 ## 4. Plantillas versionadas
@@ -103,7 +120,9 @@ Para cambiar una plantilla, **suba su versión**. Así la bitácora distingue qu
 | Preguntas, acta de comisión | US$ 0,02 a 0,06 |
 | Plan del corte | US$ 0,04 a 0,10 |
 
-Con el presupuesto por defecto (US$ 20) alcanzan, por ejemplo, unos 300 planes o más de 1.000 observaciones al mes. Son estimaciones: el costo real de cada borrador queda en la bitácora.
+Con OpenAI y `gpt-4.1-mini`, de referencia US$ 0,40 por millón de tokens de entrada y US$ 1,60 por millón de salida, cada borrador cuesta menos de 1 centavo de dólar. Verifique los precios vigentes en la página de precios de OpenAI. Si su modelo no está en la lista de `config/ai.php`, defina `AI_PRICE_INPUT` y `AI_PRICE_OUTPUT`.
+
+Con Claude y el presupuesto por defecto (US$ 20) alcanzan, por ejemplo, unos 300 planes o más de 1.000 observaciones al mes. Son estimaciones: el costo real de cada borrador queda en la bitácora.
 
 ## 6. Permisos
 

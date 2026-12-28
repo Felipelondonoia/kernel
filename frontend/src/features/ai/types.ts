@@ -5,6 +5,7 @@ export interface AiFeatureStatus { available: boolean; reason: string | null; me
 export interface AiStatus {
   configured: boolean
   enabled: boolean
+  provider?: 'anthropic' | 'openai' | 'fake'
   model: string
   simulated: boolean
   monthly_budget_usd: number

@@ -9,6 +9,7 @@ use App\Policies\StudentPolicy;
 use App\Services\Ai\AiClient;
 use App\Services\Ai\AnthropicAiClient;
 use App\Services\Ai\FakeAiClient;
+use App\Services\Ai\OpenAiAiClient;
 use App\Services\AuthenticationService;
 use App\Services\Finance\ChargeGenerator;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -24,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // Motor de IA: Claude (SDK oficial de Anthropic). El proveedor simulado solo existe para pruebas.
+        // Motor de IA: Claude (SDK oficial de Anthropic) u OpenAI. El proveedor simulado solo existe para pruebas.
         $this->app->singleton(AiClient::class, function () {
             if (config('ai.driver') === 'fake') {
                 if ($this->app->environment('production')) {
@@ -32,6 +33,10 @@ class AppServiceProvider extends ServiceProvider
                 }
 
                 return new FakeAiClient;
+            }
+
+            if (config('ai.driver') === 'openai') {
+                return new OpenAiAiClient(config('ai.openai.api_key'), (string) config('ai.openai.model'), (string) config('ai.openai.base_url'), (int) config('ai.timeout'));
             }
 
             return new AnthropicAiClient(config('ai.api_key'), (string) config('ai.model'), (string) config('ai.effort'), (int) config('ai.timeout'));

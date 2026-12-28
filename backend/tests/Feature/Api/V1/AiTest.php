@@ -21,6 +21,7 @@ use App\Services\Ai\AiRequest;
 use App\Services\Ai\Anonymizer;
 use App\Services\Ai\AnthropicAiClient;
 use App\Services\Ai\FakeAiClient;
+use App\Services\Ai\OpenAiAiClient;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
@@ -298,5 +299,53 @@ class AiTest extends TestCase
         } catch (AiException $e) {
             $this->assertSame('auth_failed', $e->reason);
         }
+    }
+
+    public function test_openai_client_sends_strict_json_schema_and_maps_errors(): void
+    {
+        $history = [];
+        $json = fn (int $status, array $b) => new Response($status, ['Content-Type' => 'application/json'], json_encode($b));
+        $mock = new MockHandler([
+            $json(200, ['id' => 'c1', 'model' => 'gpt-4.1-mini-2025-04-14', 'choices' => [['index' => 0, 'finish_reason' => 'stop',
+                'message' => ['role' => 'assistant', 'content' => '{"comment":"Buen trabajo."}', 'refusal' => null]]],
+                'usage' => ['prompt_tokens' => 1000, 'completion_tokens' => 500]]),
+            $json(200, ['id' => 'c2', 'model' => 'gpt-4.1-mini', 'choices' => [['index' => 0, 'finish_reason' => 'stop',
+                'message' => ['role' => 'assistant', 'content' => null, 'refusal' => 'No puedo ayudar con eso.']]], 'usage' => ['prompt_tokens' => 10, 'completion_tokens' => 5]]),
+            $json(429, ['error' => ['message' => 'You exceeded your current quota', 'type' => 'insufficient_quota', 'code' => 'insufficient_quota']]),
+            $json(401, ['error' => ['message' => 'Incorrect API key provided', 'type' => 'invalid_request_error', 'code' => 'invalid_api_key']]),
+            $json(404, ['error' => ['message' => 'The model does not exist', 'type' => 'invalid_request_error', 'code' => 'model_not_found']]),
+        ]);
+        $stack = HandlerStack::create($mock);
+        $stack->push(Middleware::history($history));
+        $client = new OpenAiAiClient('sk-test-dummy', 'gpt-4.1-mini', 'https://api.openai.com/v1', 30, new GuzzleClient(['handler' => $stack]));
+        $req = new AiRequest('report_comment@1', 'Sistema', 'Mensaje', ['type' => 'object', 'properties' => ['comment' => ['type' => 'string']], 'required' => ['comment'], 'additionalProperties' => false], 3000);
+
+        $r = $client->complete($req);
+        $this->assertSame(['comment' => 'Buen trabajo.'], $r->data);
+        $this->assertSame([1000, 500], [$r->inputTokens, $r->outputTokens]);
+        $sent = json_decode((string) $history[0]['request']->getBody(), true);
+        $this->assertSame('https://api.openai.com/v1/chat/completions', (string) $history[0]['request']->getUri());
+        $this->assertSame('Bearer sk-test-dummy', $history[0]['request']->getHeaderLine('Authorization'));
+        $this->assertSame(['system', 'user'], array_column($sent['messages'], 'role'));
+        $this->assertSame(['type' => 'json_schema', 'json_schema' => ['name' => 'report_comment_1', 'strict' => true, 'schema' => $req->schema]], $sent['response_format']);
+        $this->assertSame(3000, $sent['max_completion_tokens']);
+        // Versión con fecha: toma el precio de gpt-4.1-mini (no el de gpt-4.1).
+        $this->assertEqualsWithDelta(0.0012, app(AiEngine::class)->cost($r), 0.000001);
+
+        foreach (['refused', 'no_credit', 'auth_failed', 'model_unavailable'] as $expected) {
+            try {
+                $client->complete($req);
+                $this->fail("Se esperaba {$expected}.");
+            } catch (AiException $e) {
+                $this->assertSame($expected, $e->reason);
+            }
+        }
+
+        // Con AI_DRIVER=openai el estado muestra el proveedor y pide su propia llave.
+        config(['ai.driver' => 'openai', 'ai.openai.model' => 'gpt-4.1-mini']);
+        $this->app->instance(AiClient::class, new OpenAiAiClient(null, 'gpt-4.1-mini'));
+        Sanctum::actingAs($this->teacherUser);
+        $this->getJson('/api/v1/ai/status')->assertJsonPath('data.provider', 'openai')->assertJsonPath('data.model', 'gpt-4.1-mini')
+            ->assertJsonPath('data.features.plan_draft.reason', 'not_configured');
     }
 }

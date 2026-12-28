@@ -53,7 +53,8 @@ class AiEngine
         return [
             'configured' => $this->configured(),
             'enabled' => $s['enabled'],
-            'model' => config('ai.driver') === 'fake' ? 'fake' : config('ai.model'),
+            'provider' => $this->provider(),
+            'model' => $this->model(),
             'simulated' => config('ai.driver') === 'fake',
             'monthly_budget_usd' => $s['monthly_budget_usd'],
             'month_spent_usd' => round($spent, 4),
@@ -89,7 +90,7 @@ class AiEngine
         try {
             $result = $this->client()->complete($request);
         } catch (AiException $e) {
-            $g = AiGeneration::create($log + ['status' => 'failed', 'error_code' => $e->reason, 'model' => config('ai.model'),
+            $g = AiGeneration::create($log + ['status' => 'failed', 'error_code' => $e->reason, 'model' => $this->model(),
                 'duration_ms' => (int) ((microtime(true) - $started) * 1000)]);
             $this->audit->log('ai.failed', $g, [], ['feature' => $template::KEY, 'error' => $e->reason]);
             throw $e;
@@ -120,18 +121,38 @@ class AiEngine
 
     public function cost(AiResult $r): float
     {
-        $prices = config('ai.prices');
-        $p = $prices[$r->model] ?? null;
-        if (! $p) { // el respaldo puede responder con otro modelo; se toma el precio de su familia
-            foreach ($prices as $id => $price) {
-                if (str_starts_with($r->model, $id)) {
-                    $p = $price;
-                    break;
+        [$in, $out] = config('ai.price_override') ?? [null, null];
+        if (is_numeric($in) && is_numeric($out)) {
+            $p = [(float) $in, (float) $out];
+        } else {
+            $prices = config('ai.prices');
+            $p = $prices[$r->model] ?? null;
+            if (! $p) { // versiones con fecha (gpt-4.1-mini-2025-…) o respaldo: el prefijo más largo que coincida
+                $best = '';
+                foreach ($prices as $id => $price) {
+                    if (str_starts_with($r->model, $id) && strlen($id) > strlen($best)) {
+                        [$best, $p] = [$id, $price];
+                    }
                 }
             }
+            $p ??= $prices[$this->model()] ?? [0, 0];
         }
-        $p ??= $prices[config('ai.model')] ?? [0, 0];
 
         return round(($r->inputTokens * $p[0] + $r->outputTokens * $p[1]) / 1_000_000, 6);
+    }
+
+    /** Proveedor y modelo configurados. */
+    public function provider(): string
+    {
+        return (string) config('ai.driver');
+    }
+
+    public function model(): string
+    {
+        return match ($this->provider()) {
+            'fake' => 'fake',
+            'openai' => (string) config('ai.openai.model'),
+            default => (string) config('ai.model'),
+        };
     }
 }

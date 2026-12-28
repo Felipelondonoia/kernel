@@ -25,7 +25,7 @@ const dt = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', ho
 
 const DECISION = { pending: ['Sin decidir', 'outline'], accepted: ['Usado', 'success'], discarded: ['Descartado', 'secondary'] } as const
 const ERRORS: Record<string, string> = {
-  refused: 'El modelo no lo redactó', invalid_output: 'Respuesta inválida', rate_limited: 'Límite del proveedor', unavailable: 'Proveedor no disponible',
+  refused: 'El modelo no lo redactó', invalid_output: 'Respuesta inválida', rate_limited: 'Límite del proveedor', no_credit: 'Cuenta sin saldo', model_unavailable: 'Modelo no disponible', unavailable: 'Proveedor no disponible',
   auth_failed: 'Llave inválida', provider_error: 'Error del proveedor', not_configured: 'Sin configurar',
 }
 
@@ -73,9 +73,9 @@ function StatusCard({ s }: { s: AiStatus }) {
             {s.simulated && <Badge variant="outline">Proveedor simulado</Badge>}
           </div>
           <p className="text-muted-foreground text-sm">
-            {!s.configured ? 'Falta la llave de API del proveedor (ANTHROPIC_API_KEY en el archivo .env del servidor). Mientras tanto los botones de IA aparecen deshabilitados.'
+            {!s.configured ? `Falta la llave de API del proveedor (${s.provider === 'openai' ? 'OPENAI_API_KEY' : 'ANTHROPIC_API_KEY'} en el archivo .env del servidor). Mientras tanto los botones de IA aparecen deshabilitados.`
               : s.simulated ? 'Entorno de pruebas: las respuestas son de ejemplo y no tienen costo.'
-              : <>Proveedor: Anthropic (Claude) · modelo <code className="text-xs">{s.model}</code></>}
+              : <>Proveedor: {s.provider === 'openai' ? 'OpenAI' : 'Anthropic (Claude)'} · modelo <code className="text-xs">{s.model}</code></>}
           </p>
           <p className="text-muted-foreground flex items-center gap-1.5 text-xs"><ShieldCheck className="size-3.5" aria-hidden /> Antes de enviar, se reemplazan nombres y documentos de estudiantes por etiquetas; no se envían diagnósticos ni archivos. El texto generado no se almacena en la bitácora.</p>
         </div>
