@@ -22,6 +22,7 @@ export const routes: RouteObject[] = [
   {
     element: <RequireAuth />,
     children: [
+      { path: '/cambiar-contrasena', ...page(async () => ({ Component: (await import('@/features/auth/change-password-page')).ChangePasswordPage })) },
       {
         element: <AppLayout />,
         children: [

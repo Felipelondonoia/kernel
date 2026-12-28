@@ -2,6 +2,7 @@
 
 use App\Exceptions\BusinessRuleException;
 use App\Exceptions\ScheduleConflictException;
+use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -27,7 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Sanctum: peticiones desde dominios SPA declarados usan sesión + CSRF.
         $middleware->statefulApi();
-        $middleware->alias(['active' => EnsureUserIsActive::class]);
+        $middleware->alias(['active' => EnsureUserIsActive::class, 'password.changed' => EnsurePasswordChanged::class]);
         $middleware->trustProxies(at: env('TRUSTED_PROXIES') ? explode(',', env('TRUSTED_PROXIES')) : null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

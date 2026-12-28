@@ -45,7 +45,7 @@ La copia no duplica lo que ya existe: se puede repetir para completar lo que fal
    - *Lista de espera*: la familia ve su puesto.
    - *No admitido*: exige una nota.
    - *Desistió*: si la familia retira la solicitud.
-7. **Matrícula** (secretaría): elige el grupo y la plataforma crea la ficha del estudiante, su acudiente y la matrícula. Si el correo del acudiente no tiene cuenta, crea la **cuenta de la familia con una contraseña temporal** que se muestra **una sola vez**. Si ya tenía cuenta (por ejemplo, un hermano en el colegio), la familia ve al nuevo estudiante con su cuenta de siempre.
+7. **Matrícula** (secretaría): elige el grupo y la plataforma crea la ficha del estudiante, su acudiente y la matrícula. Si el correo del acudiente no tiene cuenta, crea la **cuenta de la familia con una contraseña temporal** que se muestra **una sola vez**. Al entrar por primera vez, la familia debe crear una contraseña propia: hasta hacerlo, la plataforma no le deja usar nada más. Si ya tenía cuenta (por ejemplo, un hermano en el colegio), la familia ve al nuevo estudiante con su cuenta de siempre.
 
 ## Cupos
 
@@ -81,11 +81,10 @@ Cuentas: `secretaria@sige.test`, `coordinacion@sige.test`, `acudiente@sige.test`
 
 - Backend: `tests/Feature/Api/V1/AdmissionsTest.php` (copia del año, renovación con respuesta de la familia y matrícula por lotes, pre-inscripción pública con documentos, decisión y matrícula con creación de la cuenta, permisos).
 - Frontend: `src/features/admissions/admissions.test.tsx`.
-- Navegador: `frontend/e2e/admisiones.cjs` (33 verificaciones). Capturas en `docs/evidencias/admisiones-*.png`.
+- Navegador: `frontend/e2e/admisiones.cjs` (37 verificaciones). Capturas en `docs/evidencias/admisiones-*.png`.
 
 ## Pendiente
 
-- Pantalla para que el usuario cambie su contraseña: la cuenta de la familia se crea marcada para cambiarla, pero la plataforma aún no tiene esa pantalla (aplica a todas las cuentas).
 - Firma digital del contrato de matrícula.
 - Cobro de la matrícula (llega con Finanzas).
 - Aviso por correo o WhatsApp a las familias (hoy el aviso es en la campana de la plataforma).

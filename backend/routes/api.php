@@ -51,8 +51,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('{code}/documents', [AdmissionController::class, 'publicUpload'])->middleware('throttle:admissions-upload')->name('admissions.public.upload');
     });
 
-    Route::middleware(['auth:sanctum', 'active', 'throttle:api'])->group(function () {
+    Route::middleware(['auth:sanctum', 'active', 'password.changed', 'throttle:api'])->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+        Route::put('auth/password', [AuthController::class, 'changePassword'])->middleware('throttle:6,1')->name('auth.password');
         Route::get('auth/me', [AuthController::class, 'me'])->name('auth.me');
         Route::get('auth/tokens', [AuthController::class, 'tokens'])->name('auth.tokens');
         Route::delete('auth/tokens/{tokenId}', [AuthController::class, 'revokeToken'])->whereNumber('tokenId')->name('auth.tokens.revoke');

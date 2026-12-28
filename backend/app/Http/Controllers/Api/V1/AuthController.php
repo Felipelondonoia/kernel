@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\V1\ChangePasswordRequest;
 use App\Http\Requests\V1\LoginRequest;
 use App\Http\Resources\V1\AuthUserResource;
 use App\Services\AuthenticationService;
@@ -48,6 +49,14 @@ class AuthController extends Controller
     public function me(Request $request): AuthUserResource
     {
         return new AuthUserResource($request->user()->load(['roles', 'institution', 'person']));
+    }
+
+    /** Cambio de contraseña propio (también reemplaza la contraseña temporal que asigna el colegio). */
+    public function changePassword(ChangePasswordRequest $request): AuthUserResource
+    {
+        $user = $this->auth->changePassword($request, $request->validated('password'));
+
+        return new AuthUserResource($user->load(['roles', 'institution', 'person']));
     }
 
     /** Tokens móviles del usuario (gestión de dispositivos). */

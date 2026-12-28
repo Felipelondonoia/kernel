@@ -149,9 +149,20 @@ const BASE = 'http://localhost:5173';
   await fp.goto(BASE + '/login');
   await fp.fill('#email', 'diana.villegas@familia.test'); await fp.fill('#password', temp);
   await fp.click('button:has-text("Ingresar")');
+  fp.on('pageerror', (e) => errors.push(e.message));
+  check('con la contraseña temporal solo puede crear una propia', await fp.waitForURL(/cambiar-contrasena/, { timeout: 15000 }).then(() => true, () => false) && await seen(fp.getByText('Cree su contraseña')));
+  await fp.goto(BASE + '/estudiantes');
+  check('no puede saltarse el cambio de contraseña', await fp.waitForURL(/cambiar-contrasena/, { timeout: 15000 }).then(() => true, () => false));
+  const blocked = await fp.request.get(BASE + '/api/v1/dashboard/summary', { headers: { Accept: 'application/json', Referer: BASE + '/' } });
+  check('el servidor también la bloquea', blocked.status() === 403);
+  await shot(fp, 'cambiar-contrasena');
+  await fp.getByLabel('Contraseña temporal').fill(temp);
+  await fp.getByLabel('Nueva contraseña', { exact: true }).fill('FamiliaVillegas2027');
+  await fp.getByLabel('Confirme la nueva contraseña').fill('FamiliaVillegas2027');
+  await fp.getByRole('button', { name: /Guardar la contraseña/ }).click();
   await fp.waitForURL(/dashboard/, { timeout: 15000 }).catch(() => {});
   await fp.goto(BASE + '/estudiantes');
-  check('la familia nueva entra con la contraseña temporal y ve a su hija', await seen(fp.getByText(/Villegas/)));
+  check('con su contraseña nueva entra y ve a su hija', await seen(fp.getByText(/Villegas/)));
 
   // ── Renovaciones ─────────────────────────────────────────────────────
   await s.page.goto(BASE + '/matricula?vista=renovaciones');
@@ -202,6 +213,10 @@ const BASE = 'http://localhost:5173';
   await c.page.goto(BASE + '/matricula?vista=configuracion');
   check('coordinación ve la configuración del año y los documentos', await seen(c.page.getByTestId('setup-status')) && await seen(c.page.locator('[data-requirement-row]')));
   await shot(c.page, 'configuracion', true);
+
+  await t.page.getByRole('button', { name: 'Menú de usuario' }).click();
+  await t.page.getByRole('menuitem', { name: 'Cambiar contraseña' }).click();
+  check('cualquier usuario cambia su contraseña desde el menú', await seen(t.page.getByLabel('Contraseña actual')));
 
   check('sin errores de JavaScript', errors.length === 0, errors.join(' | '));
   await browser.close();

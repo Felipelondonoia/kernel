@@ -39,8 +39,11 @@ La autorización se evalúa **antes** que la validación: un usuario sin permiso
 | `POST /auth/login` | `{email, password, device_name?}`. Sin `device_name` (SPA): crea sesión y responde `token: null`. Con `device_name` (móvil): responde `token`, `token_type: "Bearer"`, `expires_in_minutes`. |
 | `POST /auth/logout` | Revoca el token actual o invalida la sesión. |
 | `GET /auth/me` | Perfil, institución, roles y **permisos efectivos** (para construir el menú). |
+| `PUT /auth/password` | `{current_password, password, password_confirmation}`. Cambia la contraseña propia (10+ caracteres, mayúscula, minúscula y número; distinta de la actual), quita `must_change_password`, cierra las demás sesiones y dispositivos y conserva la actual. Límite: 6 por minuto. Responde el perfil. |
 | `GET /auth/tokens` | Dispositivos (tokens) del usuario. |
 | `DELETE /auth/tokens/{id}` | Desconecta un dispositivo propio. |
+
+**Contraseña temporal.** Mientras `must_change_password` sea `true` (cuentas creadas por el colegio: familias matriculadas, docentes con cuenta, usuarios creados por un administrador), toda ruta protegida responde `403` con `code: "password_change_required"`, salvo `GET /auth/me`, `PUT /auth/password` y `POST /auth/logout`. La aplicación web lleva al usuario a `/cambiar-contrasena`.
 
 ## Usuarios — permiso `users.*`
 

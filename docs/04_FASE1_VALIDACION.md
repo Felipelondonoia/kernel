@@ -58,5 +58,5 @@ Fecha de verificación: 2026-11-17. Entorno: PHP 8.3, Laravel 13.43, MySQL 8.0.4
 
 - Vincular cuentas con `people`, estudiantes y docentes (Fase 2), y alcances por sede/grupo (`user_scopes`).
 - Centro de notificaciones de la barra superior (Fase 6). No se incluyó un ícono sin funcionalidad.
-- Forzar el cambio de contraseña cuando `must_change_password = true` (pantalla de perfil, Fase 2).
+- ~~Forzar el cambio de contraseña cuando `must_change_password = true`~~: hecho (`PUT /auth/password`, pantalla `/cambiar-contrasena` y bloqueo en el servidor; ver `docs/03_API_V1.md`).
 - Exportación de bitácora (`audit.export`), retención automática de `login_attempts`, verificación de respaldos.

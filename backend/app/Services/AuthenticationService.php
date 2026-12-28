@@ -81,6 +81,31 @@ class AuthenticationService
         $this->audit->log('auth.logout', $user, [], [], $user);
     }
 
+    /**
+     * Cambia la contraseña del propio usuario: quita la marca de contraseña temporal y cierra
+     * las demás sesiones y dispositivos; la sesión actual sigue abierta.
+     */
+    public function changePassword(Request $request, string $password): User
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $user->forceFill(['password' => Hash::make($password), 'must_change_password' => false])->save();
+
+        $token = $user->currentAccessToken();
+        $currentTokenId = $token && ! $token instanceof TransientToken ? $token->getKey() : null;
+        $user->tokens()->when($currentTokenId, fn ($q) => $q->whereKeyNot($currentTokenId))->delete();
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)
+                ->when($request->hasSession(), fn ($q) => $q->where('id', '!=', $request->session()->getId()))->delete();
+        }
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
+        $this->audit->log('auth.password_changed', $user, [], [], $user);
+
+        return $user;
+    }
+
     public function recordAttempt(Request $request, string $email, ?User $user, bool $successful, ?string $reason, string $client = 'web'): void
     {
         LoginAttempt::create([

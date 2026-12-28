@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useMatch, useNavigate } from 'react-router'
 import { NotificationsBell } from '@/features/communication/notifications-bell'
-import { LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun } from 'lucide-react'
+import { KeyRound, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/features/auth/use-auth'
 import { cn, initials } from '@/lib/utils'
@@ -92,6 +92,9 @@ export function AppLayout() {
                 <p className="text-muted-foreground mt-1 text-xs font-normal">{user?.roles.map((r) => r.display_name).join(', ')}</p>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => navigate('/cambiar-contrasena')}>
+                <KeyRound /> Cambiar contraseña
+              </DropdownMenuItem>
               <DropdownMenuItem variant="destructive" onSelect={handleLogout}>
                 <LogOut /> Cerrar sesión
               </DropdownMenuItem>

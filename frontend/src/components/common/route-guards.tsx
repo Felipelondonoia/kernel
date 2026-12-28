@@ -18,6 +18,8 @@ export function RequireAuth() {
   if (isLoading) return <FullPageLoader />
   // Solo se recuerda la ruta cuando la sesión expiró o no existía, no tras un cierre explícito.
   if (!user) return <Navigate to="/login" replace state={signedOut ? undefined : { from: location.pathname + location.search }} />
+  // Con contraseña temporal solo se permite crear una propia.
+  if (user.must_change_password && location.pathname !== '/cambiar-contrasena') return <Navigate to="/cambiar-contrasena" replace />
   return <Outlet />
 }
 

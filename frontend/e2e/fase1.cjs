@@ -35,6 +35,8 @@ const log = (...a) => console.log(...a);
   check('cookie de sesión HttpOnly', !!session && session.httpOnly);
   check('sin token en localStorage', (await page.evaluate(() => JSON.stringify(localStorage))).indexOf('token') === -1);
 
+  // La demo tiene cientos de cuentas (familias, docentes, estudiantes): se busca en vez de esperar la primera página.
+  await page.getByLabel('Buscar usuarios').fill('Demo');
   await page.getByText('Rectoría Demo').waitFor();
   await page.screenshot({ path: `${OUT}/03-usuarios.png` });
 
@@ -48,6 +50,7 @@ const log = (...a) => console.log(...a);
   await page.screenshot({ path: `${OUT}/04-nuevo-usuario.png` });
   await page.click('button:has-text("Crear usuario")');
   await page.getByText('Usuario creado', { exact: true }).waitFor();
+  await page.getByLabel('Buscar usuarios').fill('Usuario Creado E2E');
   await page.getByText('Usuario Creado E2E').waitFor();
   check('crear usuario con rol desde la UI', true);
 

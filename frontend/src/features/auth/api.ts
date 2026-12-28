@@ -15,3 +15,8 @@ export async function fetchMe(): Promise<AuthUser> {
   const { data } = await http.get<{ data: AuthUser }>('/auth/me')
   return data.data
 }
+
+export async function changePassword(values: { current_password: string; password: string; password_confirmation: string }): Promise<AuthUser> {
+  const { data } = await http.put<{ data: AuthUser }>('/auth/password', values)
+  return data.data
+}

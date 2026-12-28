@@ -62,6 +62,11 @@ http.interceptors.response.use(
       unauthorizedListeners.forEach((l) => l())
     }
 
+    // Contraseña temporal: el servidor bloquea todo hasta cambiarla (p. ej. si la cambió un administrador con la sesión abierta).
+    if (status === 403 && error.response?.data?.code === 'password_change_required' && window.location.pathname !== '/cambiar-contrasena') {
+      window.location.assign('/cambiar-contrasena')
+    }
+
     const body = error.response?.data
     return Promise.reject(
       new ApiError(status, status === 0 ? { message: 'No fue posible conectar con el servidor.' } : ((body ?? {}) as Partial<ApiErrorBody> & Record<string, unknown>)),
