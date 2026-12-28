@@ -19,6 +19,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
@@ -117,7 +118,7 @@ class DemoPlanningSeeder extends Seeder
     private function teacherAccounts(int $institutionId): void
     {
         $roleId = Role::where('name', RoleName::Teacher->value)->value('id');
-        $hash = Hash::make(env('SEED_DEMO_PASSWORD', 'SigeDemo2026'));
+        $hash = Hash::make(config('app.seed_demo_password') ?: Str::password(16, symbols: false));
         $existing = User::whereNotNull('person_id')->pluck('person_id')->flip();
         $teachers = Teacher::with('person')->where('institution_id', $institutionId)->whereHas('assignments', fn ($a) => $a->where('role', 'lead')->where('status', 'active'))
             ->orderBy('id')->get()->reject(fn ($t) => isset($existing[$t->person_id]));

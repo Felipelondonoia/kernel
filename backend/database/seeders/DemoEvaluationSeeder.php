@@ -287,7 +287,7 @@ class DemoEvaluationSeeder extends Seeder
     private function studentAccounts(int $institutionId): void
     {
         $roleId = Role::where('name', RoleName::Student->value)->value('id');
-        $hash = Hash::make(env('SEED_DEMO_PASSWORD', 'SigeDemo2026'));
+        $hash = Hash::make(config('app.seed_demo_password') ?: Str::password(16, symbols: false));
         $existing = User::whereNotNull('person_id')->pluck('person_id')->flip();
         $students = Student::with('person')->whereHas('enrollments', fn ($q) => $q->where('status', 'enrolled'))->orderBy('id')->get()
             ->reject(fn ($s) => isset($existing[$s->person_id]));

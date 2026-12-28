@@ -87,6 +87,8 @@ Límite: 5 intentos **fallidos** por minuto por correo+IP y 20 peticiones por mi
 
 ## Despliegue a producción (resumen)
 
+Guía paso a paso para hosting compartido (Hostinger, subdominio con SSH): `docs/21_DESPLIEGUE_HOSTINGER.md`, con el script `deploy/hostinger/deploy.sh`.
+
 1. `APP_ENV=production`, `APP_DEBUG=false`, HTTPS obligatorio (se fuerza el esquema `https`).
 2. `SESSION_SECURE_COOKIE=true`, `SESSION_DOMAIN` y `SANCTUM_STATEFUL_DOMAINS` con el dominio real del SPA; `CORS_ALLOWED_ORIGINS` solo con ese origen.
 3. `php artisan migrate --force` y `php artisan db:seed --class=PermissionSeeder --force` (idempotente: sincroniza el catálogo de permisos en cada despliegue).
@@ -115,4 +117,5 @@ Límite: 5 intentos **fallidos** por minuto por correo+IP y 20 peticiones por mi
 - `docs/17_MODULO_PIAR.md`: PIAR generado a partir del diagnóstico (Decreto 1421), revisión, acta con la familia, seguimiento y ajustes automáticos.
 - `docs/18_MODULO_ADMISIONES.md`: admisiones y matrícula del año siguiente: renovación de antiguos, pre-inscripción pública, documentos, entrevista, decisión, cupos y matrícula.
 - `docs/19_MODULO_FINANZAS.md`: finanzas y cartera: tarifas, cuotas, pagos, mora, cartera, acuerdos, conciliación bancaria, paz y salvo y estado de cuenta de la familia.
+- `docs/21_DESPLIEGUE_HOSTINGER.md`: publicación en un subdominio de Hostinger (SSH, `.env`, frontend compilado, tarea programada y actualizaciones).
 - `docs/20_MODULO_IA.md`: motor de IA: funciones, anonimización (Ley 1581), configuración de la llave, plantillas, presupuesto, costos y bitácora.

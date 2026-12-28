@@ -22,6 +22,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
@@ -190,7 +191,7 @@ class DemoCommunicationSeeder extends Seeder
     private function guardianAccounts(int $institutionId): void
     {
         $roleId = Role::where('name', RoleName::Guardian->value)->value('id');
-        $hash = Hash::make(env('SEED_DEMO_PASSWORD', 'SigeDemo2026'));
+        $hash = Hash::make(config('app.seed_demo_password') ?: Str::password(16, symbols: false));
         $existing = User::whereNotNull('person_id')->pluck('person_id')->flip();
         $guardians = Guardian::with('person')->whereHas('students', fn ($s) => $s->where('student_guardian.is_primary', true))->orderBy('id')->get()
             ->reject(fn ($g) => isset($existing[$g->person_id]));

@@ -37,6 +37,8 @@ class DemoUserSeeder extends Seeder
         }
 
         $password = config('app.seed_demo_password') ?: Str::password(16, symbols: false);
+        // Las cuentas por persona (docente.N, familia.N, estudiante.N) usan la misma contraseña.
+        config(['app.seed_demo_password' => $password]);
         $institution = Institution::where('code', 'DEMO')->firstOrFail();
 
         foreach (self::ACCOUNTS as $role => [$email, $name]) {
