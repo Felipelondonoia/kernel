@@ -12,6 +12,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { errorText } from '@/lib/api-errors'
 import { cn } from '@/lib/utils'
+import { AiButton } from '@/features/ai/ai-parts'
+import { MinutesAiDialog } from './minutes-ai-dialog'
 import { downloadCommission, useCommission } from './api'
 import { num, withParam } from './logic'
 import type { AnalyticsOptions, Commission } from './types'
@@ -25,6 +27,7 @@ export function CommissionTab({ options, groupId }: { options: AnalyticsOptions;
   const group = groupId
   const query = useCommission({ group_id: group, assessment_period_id: corte, academic_period_id: options.academic_period_id })
   const [busy, setBusy] = useState<'xlsx' | 'pdf' | null>(null)
+  const [minutes, setMinutes] = useState(false)
 
   if (!group) return <Card><EmptyState title="No tiene grupos para consultar" /></Card>
   const cortes = [...options.assessment_periods.map((c) => ({ value: String(c.id), label: c.name })), { value: 'final', label: 'Definitiva del año' }]
@@ -48,12 +51,17 @@ export function CommissionTab({ options, groupId }: { options: AnalyticsOptions;
           <Choice id="cm-corte" value={corte} onChange={(v) => setParams((p) => withParam(p, 'consolidado', v === 'final' ? '' : v), { replace: true })} options={cortes} className="w-52" />
         </div>
         {query.data && (
-          <div className="ml-auto flex gap-2">
+          <div className="ml-auto flex flex-wrap items-start gap-2">
+            <AiButton feature="commission_minutes" onClick={() => setMinutes(true)}>Redactar acta con IA</AiButton>
             <Button variant="outline" size="sm" disabled={!!busy} onClick={() => download('xlsx', query.data)}>{busy === 'xlsx' ? <Loader2 className="animate-spin" /> : <FileSpreadsheet />} Excel</Button>
             <Button variant="outline" size="sm" disabled={!!busy} onClick={() => download('pdf', query.data)}>{busy === 'pdf' ? <Loader2 className="animate-spin" /> : <FileText />} PDF</Button>
           </div>
         )}
       </div>
+      {minutes && query.data && (
+        <MinutesAiDialog groupId={query.data.group.id} corte={corte} onClose={() => setMinutes(false)}
+          header={`Acta de la comisión de evaluación y promoción · Grupo ${query.data.group.code} · ${query.data.final ? 'Definitiva del año' : query.data.assessment_period?.name ?? ''}`} />
+      )}
       {query.isError ? <ErrorState error={query.error} onRetry={() => query.refetch()} /> : !query.data ? <Skeleton className="h-96 w-full" /> : <Consolidated d={query.data} />}
     </div>
   )

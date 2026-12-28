@@ -105,6 +105,7 @@ export const routes: RouteObject[] = [
               { path: '/finanzas/estudiantes/:studentId', ...page(async () => ({ Component: (await import('@/features/finance/account-page')).AccountPage })) },
             ],
           },
+          { element: <RequirePermission permission="ai.usage" />, children: [{ path: '/motor-ia', ...page(async () => ({ Component: (await import('@/features/ai/ai-page')).AiPage })) }] },
           { element: <RequirePermission permission="finance.view_own" />, children: [{ path: '/estado-de-cuenta', ...page(async () => ({ Component: (await import('@/features/finance/family-page')).FamilyAccountPage })) }] },
           { element: <RequirePermission permission="admissions.renew" />, children: [{ path: '/renovar-matricula', ...page(async () => ({ Component: (await import('@/features/admissions/family-renewal-page')).FamilyRenewalPage })) }] },
           {

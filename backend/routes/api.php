@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AcademicCatalogController;
 use App\Http\Controllers\Api\V1\AdmissionController;
+use App\Http\Controllers\Api\V1\AiController;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
@@ -176,7 +177,25 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('lesson-plans/{plan}/withdraw', [PlanningController::class, 'withdraw'])->name('lesson_plans.withdraw');
         Route::post('lesson-plans/{plan}/review', [PlanningController::class, 'review'])->name('lesson_plans.review');
 
-        // Evaluar
+        // Motor de IA: borradores con revisión humana obligatoria
+        Route::prefix('ai')->name('ai.')->controller(AiController::class)->group(function () {
+            Route::get('status', 'status')->name('status');
+            Route::middleware(['can:ai.use', 'throttle:ai'])->group(function () {
+                Route::post('lesson-plans/{plan}/draft', 'planDraft')->name('plan_draft');
+                Route::post('assessments/{assessment}/questions', 'quizQuestions')->name('quiz_questions');
+                Route::post('submissions/{submission}/feedback', 'submissionFeedback')->name('submission_feedback');
+                Route::post('report-comments/draft', 'reportComment')->name('report_comment');
+                Route::post('commission/minutes', 'commissionMinutes')->name('commission_minutes');
+                Route::post('piars/{piar}/easy-read', 'piarEasyRead')->name('piar_easy_read');
+            });
+            Route::put('piars/{piar}/easy-read', 'savePiarEasyRead')->middleware('can:ai.use')->name('piar_easy_read.save');
+            Route::post('generations/{generation}/decision', 'decide')->middleware('can:ai.use')->name('decide');
+            Route::get('usage', 'usage')->middleware('can:ai.usage')->name('usage');
+            Route::get('settings', 'settings')->middleware('can:ai.usage')->name('settings');
+            Route::put('settings', 'saveSettings')->middleware('can:ai.manage')->name('settings.save');
+        });
+
+        // Finanzas y cartera
         Route::prefix('finance')->name('finance.')->controller(FinanceController::class)->group(function () {
             Route::get('overview', 'overview')->name('overview');
             Route::get('portfolio', 'portfolio')->name('portfolio');

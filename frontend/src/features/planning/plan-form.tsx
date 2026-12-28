@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2, Plus, Save, Trash2 } from 'lucide-react'
@@ -11,7 +11,10 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { errorText } from '@/lib/api-errors'
 import { applyServerErrors } from '@/lib/form'
+import { AiButton } from '@/features/ai/ai-parts'
+import type { PlanDraft } from '@/features/ai/types'
 import { usePlanActions } from './api'
+import { PlanAiDialog, type ApplyMode } from './plan-ai-dialog'
 import { CONTENT_FIELDS, weeksBetween } from './status'
 import type { PlanDetail } from './types'
 
@@ -69,6 +72,23 @@ export function PlanForm({ detail, onDirtyChange }: { detail: PlanDetail; onDirt
   const units = useFieldArray({ control: form.control, name: 'units', keyName: 'key' })
   const { errors, isDirty, isSubmitting } = form.formState
   const plan = detail.plan!
+  const [aiOpen, setAiOpen] = useState(false)
+
+  /** Pasa el borrador de IA al formulario (queda «con cambios sin guardar» hasta que el docente guarde). */
+  const applyDraft = (d: PlanDraft, mode: ApplyMode) => {
+    const opts = { shouldDirty: true, shouldValidate: false }
+    for (const f of CONTENT_FIELDS) {
+      if (d[f.key] && (mode === 'all' || !form.getValues(f.key).trim())) form.setValue(f.key, d[f.key], opts)
+    }
+    for (const [level, text] of Object.entries(d.performance_levels)) {
+      const key = `performance_levels.${level}` as const
+      if (text && (mode === 'all' || !(form.getValues(key) ?? '').trim())) form.setValue(key, text, opts)
+    }
+    if (d.units.length && (mode === 'all' || form.getValues('units').length === 0)) {
+      units.replace(d.units.map((u) => ({ title: u.title, topics: u.topics, starts_on: u.starts_on, ends_on: u.ends_on })))
+    }
+    toast.success('Borrador aplicado. Revíselo y guarde el plan.')
+  }
 
   useEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange])
   useEffect(() => {
@@ -102,10 +122,14 @@ export function PlanForm({ detail, onDirtyChange }: { detail: PlanDetail; onDirt
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6" aria-label="Contenido del plan">
+      {aiOpen && <PlanAiDialog planId={plan.id} onClose={() => setAiOpen(false)} onApply={applyDraft} />}
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Referentes y evaluación</CardTitle>
-          <CardDescription>Los campos marcados con * son obligatorios para enviar el plan a revisión.</CardDescription>
+        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
+          <div>
+            <CardTitle className="text-base">Referentes y evaluación</CardTitle>
+            <CardDescription>Los campos marcados con * son obligatorios para enviar el plan a revisión.</CardDescription>
+          </div>
+          <AiButton feature="plan_draft" onClick={() => setAiOpen(true)}>Proponer con IA</AiButton>
         </CardHeader>
         <CardContent className="grid gap-4 lg:grid-cols-2">
           {CONTENT_FIELDS.map((f) => (

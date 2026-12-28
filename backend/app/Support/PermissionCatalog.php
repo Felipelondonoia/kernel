@@ -163,6 +163,11 @@ final class PermissionCatalog
             'setup' => 'Preparar el año siguiente, requisitos y apertura de inscripciones',
             'renew' => 'Confirmar como familia la renovación de matrícula',
         ]],
+        'ai' => ['label' => 'Motor de IA', 'actions' => [
+            'use' => 'Generar borradores con IA (siempre con revisión humana)',
+            'usage' => 'Consultar el registro de generaciones y su costo',
+            'manage' => 'Activar la IA, sus funciones y el presupuesto mensual',
+        ]],
         'reports' => ['label' => 'Reportes', 'actions' => [
             'view' => 'Consultar reportes', 'export' => 'Descargar reportes',
         ]],
@@ -216,7 +221,7 @@ final class PermissionCatalog
                 'messages.send', 'messages.contact_any',
                 'coexistence.view', 'documents.view', 'documents.issue', 'documents.revoke', 'planning.view', 'planning.review', 'evaluation.view',
                 'analytics.view', 'analytics.alerts', 'analytics.reports', 'inclusion.view',
-                'admissions.view', 'admissions.decide', 'admissions.setup', 'finance.view', 'finance.reports',
+                'admissions.view', 'admissions.decide', 'admissions.setup', 'finance.view', 'finance.reports', 'ai.use', 'ai.usage',
                 'students.export', 'teachers.export', 'enrollments.export', 'attendance.export', 'grades.export',
             ]),
 
@@ -233,7 +238,7 @@ final class PermissionCatalog
                 'coexistence.view', 'coexistence.create', 'coexistence.manage',
                 'documents.view', 'documents.issue', 'documents.comment', 'planning.view', 'planning.review', 'evaluation.view', 'evaluation.homologate',
                 'analytics.view', 'analytics.alerts', 'analytics.followup', 'analytics.configure', 'analytics.reports', 'inclusion.view', 'inclusion.create', 'inclusion.review',
-                'admissions.view', 'admissions.manage', 'admissions.interview', 'admissions.decide', 'admissions.setup',
+                'admissions.view', 'admissions.manage', 'admissions.interview', 'admissions.decide', 'admissions.setup', 'ai.use', 'ai.usage',
             ]),
 
             RoleName::AcademicSecretary->value => [
@@ -254,7 +259,7 @@ final class PermissionCatalog
                 'activities.delete', 'leave_requests.view_own', 'leave_requests.create',
                 'followups.view_own', 'followups.create', 'announcements.view', 'reports.view',
                 'coexistence.view_own', 'coexistence.create', 'documents.comment',
-                'announcements.create_own', 'messages.send', 'planning.create', 'evaluation.manage', 'analytics.view_own', 'analytics.followup', 'inclusion.view_own', 'inclusion.create',
+                'announcements.create_own', 'messages.send', 'planning.create', 'evaluation.manage', 'analytics.view_own', 'analytics.followup', 'inclusion.view_own', 'inclusion.create', 'ai.use',
             ],
 
             RoleName::Student->value => [
@@ -275,7 +280,7 @@ final class PermissionCatalog
                 'attendance.view', 'followups.view', 'followups.create', 'followups.view_confidential', 'announcements.view',
                 'coexistence.view', 'coexistence.create', 'coexistence.manage', 'coexistence.referrals',
                 'messages.send', 'messages.contact_any', 'analytics.alerts', 'analytics.followup', 'inclusion.view', 'inclusion.create', 'inclusion.review',
-                'admissions.view', 'admissions.interview',
+                'admissions.view', 'admissions.interview', 'ai.use',
             ],
 
             RoleName::Treasurer->value => [

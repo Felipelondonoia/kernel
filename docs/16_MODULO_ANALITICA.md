@@ -94,7 +94,7 @@ Con los datos demo, en el cuarto periodo (abierto) hay 42 estudiantes en rojo, 5
 
 ## Pendiente
 
-- Actas de la comisión redactadas con IA (llegan con el Motor de IA).
+- ~~Actas de la comisión redactadas con IA~~: ya disponibles con *Redactar acta con IA* (ver `docs/20_MODULO_IA.md`).
 - Predicción de deserción con modelos estadísticos; por ahora el semáforo usa reglas explicables.
 - Envío automático del reporte al DANE (el C-600 se diligencia en el sistema del DANE).
 - Alertas programadas por correo o al celular (necesitan un proveedor externo).

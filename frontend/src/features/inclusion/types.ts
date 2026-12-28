@@ -46,6 +46,7 @@ export interface Accommodations {
 
 export interface PiarContent {
   generated_at: string
+  easy_read?: import('@/features/ai/types').EasyRead
   institution: string
   academic_period: string
   annex1: {

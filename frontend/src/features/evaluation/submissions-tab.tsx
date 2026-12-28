@@ -11,6 +11,9 @@ import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { errorText } from '@/lib/api-errors'
+import { decideDraft, useAiFeature, useAiGenerate } from '@/features/ai/api'
+import { AiButton, AiNotice } from '@/features/ai/ai-parts'
+import type { AiDraft, FeedbackDraft } from '@/features/ai/types'
 import { cn } from '@/lib/utils'
 import { formatScore, parseScore, validationError } from '@/features/grades/grade-logic'
 import type { GradingScale } from '@/features/grades/types'
@@ -127,6 +130,33 @@ function ReviewDialog({ inbox, sseId, onSse, assessmentId, scale, canManage }: {
   const parsed = parseScore(raw)
   const scoreError = !rubric && raw.trim() ? (parsed === undefined ? 'Ingrese un número.' : parsed !== null ? validationError(parsed, scale) : null) : null
   const busy = review.isPending || scoreRubric.isPending
+  const ai = useAiGenerate<number, FeedbackDraft>((id) => `/ai/submissions/${id}/feedback`)
+  const aiFeature = useAiFeature('submission_feedback')
+  const [suggestion, setSuggestion] = useState<AiDraft<FeedbackDraft> | null>(null)
+  const suggest = async () => {
+    try {
+      const r = await ai.mutateAsync(sub.id)
+      setSuggestion(r)
+    } catch (e) {
+      toast.error(errorText(e, 'No fue posible generar la sugerencia.'))
+    }
+  }
+  const useSuggestion = () => {
+    if (!suggestion) return
+    setFeedback(suggestion.draft.feedback)
+    if (rubric && canManage && suggestion.draft.suggested_levels.length) {
+      const next = { ...effectiveLevels }
+      for (const l of suggestion.draft.suggested_levels) next[String(l.criterion_id)] = l.level_index
+      setTouched(true)
+      setLevels(next)
+    }
+    decideDraft(suggestion.generation_id, 'accepted')
+    setSuggestion(null)
+  }
+  const dropSuggestion = () => {
+    if (suggestion) decideDraft(suggestion.generation_id, 'discarded')
+    setSuggestion(null)
+  }
 
   const save = async (next: boolean) => {
     try {
@@ -167,6 +197,27 @@ function ReviewDialog({ inbox, sseId, onSse, assessmentId, scale, canManage }: {
             <Label htmlFor="review-score">Nota</Label>
             <Input id="review-score" inputMode="decimal" value={raw} disabled={!canManage} onChange={(e) => setRaw(e.target.value)} aria-invalid={!!scoreError} className="mt-1.5 tabular-nums" />
             {scoreError && <p className="text-destructive mt-1 text-xs">{scoreError}</p>}
+          </div>
+        )}
+        {canManage && (sub.body || sub.file) && (
+          <div className="space-y-2">
+            {!suggestion && <AiButton feature="submission_feedback" pending={ai.isPending} onClick={suggest}>{ai.isPending ? 'Analizando la entrega…' : 'Sugerir retroalimentación'}</AiButton>}
+            {suggestion && (
+              <div className="space-y-2 rounded-lg border p-3 text-sm" aria-label="Sugerencia de la IA">
+                <AiNotice simulated={aiFeature?.simulated} />
+                {suggestion.draft.has_file && !sub.body && <p className="text-muted-foreground text-xs">La IA no lee archivos adjuntos: la sugerencia se basa solo en la actividad y la rúbrica. Revise el archivo.</p>}
+                <p className="whitespace-pre-line">{suggestion.draft.feedback}</p>
+                {suggestion.draft.suggested_levels.length > 0 && (
+                  <ul className="text-muted-foreground space-y-1 text-xs">
+                    {suggestion.draft.suggested_levels.map((l) => <li key={l.criterion_id}><span className="text-foreground font-medium">{l.criterion}: {l.level}</span> — {l.reason}</li>)}
+                  </ul>
+                )}
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={useSuggestion}>{rubric && suggestion.draft.suggested_levels.length ? 'Usar texto y niveles' : 'Usar el texto'}</Button>
+                  <Button size="sm" variant="outline" onClick={dropSuggestion}>Descartar</Button>
+                </div>
+              </div>
+            )}
           </div>
         )}
         <div>

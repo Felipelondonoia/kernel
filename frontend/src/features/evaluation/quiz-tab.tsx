@@ -18,6 +18,8 @@ import { cn } from '@/lib/utils'
 import { formatScore } from '@/features/grades/grade-logic'
 import type { GradingScale } from '@/features/grades/types'
 import { useAttempt, useQuizActions, useQuizOverview } from './api'
+import { AiButton } from '@/features/ai/ai-parts'
+import { QuizAiDialog } from './quiz-ai-dialog'
 import { QUESTION_TYPES, emptyQuestion, formatDate, fromLocalInput, questionError, toLocalInput } from './logic'
 import { ScoreBadge } from './rubric-tab'
 import type { QuizInfo, QuizQuestion, QuizSettings } from './types'
@@ -35,7 +37,7 @@ export function QuizTab({ assessmentId, scale, canManage, closed }: { assessment
   const editable = canManage && !closed
 
   if (editing) {
-    return <QuizEditor quiz={quiz} locked={counts.submitted + counts.in_progress > 0} onCancel={() => setEditing(false)} onSave={async (p) => {
+    return <QuizEditor assessmentId={assessmentId} quiz={quiz} locked={counts.submitted + counts.in_progress > 0} onCancel={() => setEditing(false)} onSave={async (p) => {
       await actions.save.mutateAsync(p)
       toast.success('Prueba guardada.')
       setEditing(false)
@@ -207,13 +209,14 @@ function AttemptDialog({ attemptId, quiz, scale, canAdjust, onClose, assessmentI
 }
 
 /** Editor de la prueba: configuración y preguntas. Si ya hay intentos, solo se cambian fechas, tiempo e instrucciones. */
-function QuizEditor({ quiz, locked, onCancel, onSave }: { quiz: QuizInfo | null; locked: boolean; onCancel: () => void; onSave: (p: QuizSettings & { questions: QuizQuestion[] }) => Promise<void> }) {
+function QuizEditor({ assessmentId, quiz, locked, onCancel, onSave }: { assessmentId: number; quiz: QuizInfo | null; locked: boolean; onCancel: () => void; onSave: (p: QuizSettings & { questions: QuizQuestion[] }) => Promise<void> }) {
   const [settings, setSettings] = useState<QuizSettings>({
     instructions: quiz?.instructions ?? '', time_limit_minutes: quiz?.time_limit_minutes ?? 30, opens_at: quiz?.opens_at ?? null, closes_at: quiz?.closes_at ?? null,
     shuffle_questions: quiz?.shuffle_questions ?? true, shuffle_options: quiz?.shuffle_options ?? true, show_results: quiz?.show_results ?? false,
   })
   const [questions, setQuestions] = useState<QuizQuestion[]>(quiz?.questions?.map((q) => ({ ...q })) ?? [emptyQuestion()])
   const [showErrors, setShowErrors] = useState(false)
+  const [aiOpen, setAiOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const setQ = (i: number, patch: Partial<QuizQuestion>) => setQuestions((qs) => qs.map((q, j) => (j === i ? { ...q, ...patch } : q)))
@@ -322,7 +325,16 @@ function QuizEditor({ quiz, locked, onCancel, onSave }: { quiz: QuizInfo | null;
           )
         })}
       </ol>
-      {!locked && <Button variant="outline" onClick={() => setQuestions((qs) => [...qs, emptyQuestion()])}><Plus /> Agregar pregunta</Button>}
+      {!locked && (
+        <div className="flex flex-wrap items-start gap-2">
+          <Button variant="outline" onClick={() => setQuestions((qs) => [...qs, emptyQuestion()])}><Plus /> Agregar pregunta</Button>
+          <AiButton feature="quiz_questions" size="default" onClick={() => setAiOpen(true)}>Generar preguntas con IA</AiButton>
+        </div>
+      )}
+      {aiOpen && (
+        <QuizAiDialog assessmentId={assessmentId} onClose={() => setAiOpen(false)}
+          onAdd={(added) => setQuestions((qs) => [...qs.filter((q) => q.prompt.trim() || q.id), ...added])} />
+      )}
       {error && <p className="text-destructive text-sm" role="alert">{error}</p>}
       <div className="bg-background/95 sticky bottom-0 flex justify-end gap-2 border-t py-3 backdrop-blur">
         <Button variant="outline" onClick={onCancel}>Cancelar</Button>

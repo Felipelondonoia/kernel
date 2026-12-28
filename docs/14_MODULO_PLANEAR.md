@@ -100,6 +100,6 @@ Un docente solo ve y edita los planes de las asignaturas de las que es titular. 
 
 ## Pendiente
 
-- **Copiloto de IA:** que proponga el plan como borrador. Llega con el módulo Motor de IA, que necesita elegir un proveedor, una llave de API y la regla de anonimización.
+- ~~Copiloto de IA~~: ya disponible con el botón *Proponer con IA* (ver `docs/20_MODULO_IA.md`).
 - **Catálogo oficial de DBA y EBC del MEN** para elegir en lugar de escribir. Hoy son texto libre.
 - **Exportar el plan a PDF.**

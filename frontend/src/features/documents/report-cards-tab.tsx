@@ -9,8 +9,12 @@ import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { errorText } from '@/lib/api-errors'
+import { decideDraft, useAiFeature, useAiGenerate } from '@/features/ai/api'
+import { AiButton, AiNotice } from '@/features/ai/ai-parts'
 import { downloadPdf, useIssueReportCards, useReportCards, useSaveComment, viewPdf } from './api'
 import { formatDateTime } from '@/lib/utils'
 import type { DocumentOptions, ReportCardRow, ReportCardStatus } from './types'
@@ -163,12 +167,30 @@ function CommentDialog({ row, status, onClose }: { row: ReportCardRow; status: R
   const save = useSaveComment()
   const [text, setText] = useState(row.comment ?? '')
   const [error, setError] = useState<string>()
+  const [notes, setNotes] = useState('')
+  const [aiDraft, setAiDraft] = useState<number | null>(null)
+  const aiFeature = useAiFeature('report_comment')
+  const ai = useAiGenerate<void, { comment: string }>(() => '/ai/report-comments/draft',
+    () => ({ enrollment_id: row.enrollment_id, assessment_period_id: status.period.id, notes: notes.trim() || null }))
+
+  async function draft() {
+    setError(undefined)
+    try {
+      const r = await ai.mutateAsync()
+      if (aiDraft) decideDraft(aiDraft, 'discarded')
+      setAiDraft(r.generation_id)
+      setText(r.draft.comment.slice(0, MAX))
+    } catch (err) {
+      setError(errorText(err, 'No fue posible redactar la observación.'))
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setError(undefined)
     try {
       const r = await save.mutateAsync({ enrollment_id: row.enrollment_id, assessment_period_id: status.period.id, comment: text.trim() || null })
+      if (aiDraft) decideDraft(aiDraft, 'accepted')
       toast.success(r.message)
       onClose()
     } catch (err) {
@@ -184,6 +206,14 @@ function CommentDialog({ row, status, onClose }: { row: ReportCardRow; status: R
             <DialogTitle>Observación de {row.student.name}</DialogTitle>
             <DialogDescription>Aparece en el boletín del {status.period.name}. La lee la familia: escriba fortalezas y aspectos por mejorar, sin diagnósticos ni datos sensibles.</DialogDescription>
           </DialogHeader>
+          {aiFeature && (
+            <div className="grid gap-2 rounded-lg border border-dashed p-3">
+              <Label htmlFor="ai-notes" className="text-xs">Redactar con IA a partir de las notas del periodo y, si quiere, de sus apuntes</Label>
+              <Input id="ai-notes" value={notes} maxLength={500} onChange={(e) => setNotes(e.target.value)} placeholder="Opcional. Ej.: participa mucho en clase; le cuesta entregar a tiempo." />
+              <AiButton feature="report_comment" pending={ai.isPending} onClick={draft}>{ai.isPending ? 'Redactando…' : aiDraft ? 'Redactar otra versión' : 'Redactar con IA'}</AiButton>
+            </div>
+          )}
+          {aiDraft && <AiNotice simulated={aiFeature?.simulated} />}
           <div className="grid gap-1.5">
             <Textarea aria-label="Observación" rows={6} maxLength={MAX} value={text} onChange={(e) => setText(e.target.value)} />
             <div className="text-muted-foreground flex justify-between text-xs">
@@ -193,8 +223,8 @@ function CommentDialog({ row, status, onClose }: { row: ReportCardRow; status: R
             {error && <p role="alert" className="text-destructive text-xs">{error}</p>}
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-            <Button type="submit" disabled={save.isPending}>{save.isPending && <Loader2 className="animate-spin" />} Guardar</Button>
+            <Button type="button" variant="outline" onClick={() => { if (aiDraft) decideDraft(aiDraft, 'discarded'); onClose() }}>Cancelar</Button>
+            <Button type="submit" disabled={save.isPending || ai.isPending}>{save.isPending && <Loader2 className="animate-spin" />} Guardar</Button>
           </DialogFooter>
         </form>
       </DialogContent>

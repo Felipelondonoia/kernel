@@ -101,6 +101,6 @@ Solo con el PIAR **aprobado** y del año lectivo en curso:
 
 ## Pendiente
 
-- Redacción en «lectura fácil» y ajuste fino de los textos con el Motor de IA.
+- ~~Redacción en «lectura fácil»~~: ya disponible en la pestaña *Lectura fácil* del PIAR (ver `docs/20_MODULO_IA.md`).
 - Firma digital del acta (hoy se registra la confirmación en la plataforma y el PDF trae espacio para firmas).
 - Catálogo de diagnósticos ampliable por el colegio desde la interfaz.

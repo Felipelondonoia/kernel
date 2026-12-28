@@ -18,10 +18,11 @@ import { downloadPiar, useAcknowledgePiar, usePiar, useReviewPiar } from './api'
 import { DiagnosisForm } from './diagnosis-form'
 import { Annex1, Annex2, Annex3, FollowupView } from './annexes'
 import { accommodationLines, STATUS_CLASS } from './logic'
+import { EasyReadTab } from './easy-read'
 import type { PiarDetail } from './types'
 
-type Tab = 'anexo1' | 'anexo2' | 'anexo3' | 'seguimiento' | 'historial'
-const TABS: [Tab, string][] = [['anexo1', 'Anexo 1 · Información general'], ['anexo2', 'Anexo 2 · Ajustes razonables'], ['anexo3', 'Anexo 3 · Acta de acuerdo'], ['seguimiento', 'Seguimiento'], ['historial', 'Historial']]
+type Tab = 'anexo1' | 'anexo2' | 'anexo3' | 'lectura' | 'seguimiento' | 'historial'
+const TABS: [Tab, string][] = [['anexo1', 'Anexo 1 · Información general'], ['anexo2', 'Anexo 2 · Ajustes razonables'], ['anexo3', 'Anexo 3 · Acta de acuerdo'], ['lectura', 'Lectura fácil'], ['seguimiento', 'Seguimiento'], ['historial', 'Historial']]
 
 export function PiarPage() {
   const studentId = Number(useParams().studentId)
@@ -133,6 +134,7 @@ export function PiarView({ d, embedded = false }: { d: PiarDetail; embedded?: bo
           {tab === 'anexo1' && <Annex1 c={p.content} />}
           {tab === 'anexo2' && <Annex2 c={p.content} />}
           {tab === 'anexo3' && <Annex3 c={p.content} reviewer={p.status === 'approved' ? p.reviewer : null} reviewedAt={p.status === 'approved' ? p.reviewed_at : null} familyAck={p.family_ack_at ? { by: p.family_ack_by, at: p.family_ack_at } : null} />}
+          {tab === 'lectura' && <EasyReadTab piarId={p.id} studentId={d.student.id} saved={p.content.easy_read ?? null} canEdit={d.can.create} />}
           {tab === 'seguimiento' && <FollowupView f={d.followup} />}
           {tab === 'historial' && (
             <Card><CardContent>

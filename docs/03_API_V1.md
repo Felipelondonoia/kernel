@@ -103,6 +103,10 @@ Ver endpoints, formato de conflictos (409 `schedule_conflict`) y reglas en `07_M
 
 Ver endpoints, permisos y códigos de error en `19_MODULO_FINANZAS.md`.
 
+## Motor de IA
+
+Ver endpoints (`/api/v1/ai/*`), permisos y códigos de error `ai_*` en `20_MODULO_IA.md`. Las generaciones tienen límite de 10 por minuto por usuario (429).
+
 ## Notas para React Native
 
 - Usar el flujo de token (`device_name` = modelo del dispositivo) y guardar el token en `expo-secure-store`, nunca en `AsyncStorage`.

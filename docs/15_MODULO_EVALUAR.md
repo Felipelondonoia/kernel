@@ -114,7 +114,7 @@ Todos los nombres, colegios y documentos son ficticios.
 
 ## Pendiente
 
-- Calificación asistida por IA (propuesta de nota y retroalimentación): llega con el módulo Motor de IA.
+- ~~Calificación asistida por IA~~: ya disponible con *Sugerir retroalimentación* y *Generar preguntas con IA* (ver `docs/20_MODULO_IA.md`).
 - Banco de preguntas compartido y más tipos de pregunta (emparejar, ordenar, respuesta abierta larga).
 - Ajustes razonables por estudiante en tiempo y en preguntas: llegan con el módulo Inclusión (PIAR).
 - Antiplagio y almacenamiento de archivos en la nube.

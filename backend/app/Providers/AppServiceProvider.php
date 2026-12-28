@@ -6,6 +6,9 @@ use App\Models\Enrollment;
 use App\Models\StudentObservation;
 use App\Models\User;
 use App\Policies\StudentPolicy;
+use App\Services\Ai\AiClient;
+use App\Services\Ai\AnthropicAiClient;
+use App\Services\Ai\FakeAiClient;
 use App\Services\AuthenticationService;
 use App\Services\Finance\ChargeGenerator;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -21,7 +24,18 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Motor de IA: Claude (SDK oficial de Anthropic). El proveedor simulado solo existe para pruebas.
+        $this->app->singleton(AiClient::class, function () {
+            if (config('ai.driver') === 'fake') {
+                if ($this->app->environment('production')) {
+                    throw new \RuntimeException('AI_DRIVER=fake no está permitido en producción.');
+                }
+
+                return new FakeAiClient;
+            }
+
+            return new AnthropicAiClient(config('ai.api_key'), (string) config('ai.model'), (string) config('ai.effort'), (int) config('ai.timeout'));
+        });
     }
 
     public function boot(): void
@@ -73,6 +87,8 @@ class AppServiceProvider extends ServiceProvider
         // Pre-matrícula pública: límites separados para consultar, inscribirse y cargar documentos.
         RateLimiter::for('admissions-read', fn (Request $request) => Limit::perMinute(60)->by('adm-read|'.$request->ip()));
         RateLimiter::for('admissions-submit', fn (Request $request) => Limit::perMinutes(10, 10)->by('adm-submit|'.$request->ip()));
+        // Motor de IA: cada generación cuesta; se limita por usuario.
+        RateLimiter::for('ai', fn (Request $request) => Limit::perMinute(10)->by('ai|'.($request->user()?->id ?: $request->ip())));
         RateLimiter::for('admissions-upload', fn (Request $request) => Limit::perMinutes(10, 40)->by('adm-upload|'.$request->ip()));
     }
 }
