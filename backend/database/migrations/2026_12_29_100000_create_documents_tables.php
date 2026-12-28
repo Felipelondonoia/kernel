@@ -36,7 +36,7 @@ return new class extends Migration
             $table->char('content_hash', 64);
             $table->uuid('batch_id')->nullable()->index();
             $table->foreignId('issued_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->timestamp('issued_at');
+            $table->timestamp('issued_at')->useCurrent();
             $table->timestamp('revoked_at')->nullable();
             $table->foreignId('revoked_by')->nullable()->constrained('users')->nullOnDelete();
             $table->string('revoke_reason', 500)->nullable();

@@ -57,7 +57,7 @@ return new class extends Migration
             $table->boolean('requires_ack')->default(false);
             $table->string('status', 20)->default('published');
             $table->unsignedInteger('recipients_count')->default(0);
-            $table->timestamp('published_at');
+            $table->timestamp('published_at')->useCurrent();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('withdrawn_at')->nullable();
             $table->foreignId('withdrawn_by')->nullable()->constrained('users')->nullOnDelete();

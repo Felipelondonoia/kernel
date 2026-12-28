@@ -51,7 +51,7 @@ return new class extends Migration
             $table->string('guardian_relationship', 30);
             $table->string('guardian_email', 150);
             $table->string('guardian_mobile', 30);
-            $table->timestamp('consent_at');
+            $table->timestamp('consent_at')->useCurrent();
             $table->dateTime('interview_at')->nullable();
             $table->string('interview_place', 150)->nullable();
             $table->text('interview_notes')->nullable();

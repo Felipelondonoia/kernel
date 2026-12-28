@@ -62,7 +62,7 @@ return new class extends Migration
             $table->string('file_name')->nullable();
             $table->string('file_mime', 120)->nullable();
             $table->unsignedInteger('file_size')->nullable();
-            $table->timestamp('submitted_at');
+            $table->timestamp('submitted_at')->useCurrent();
             $table->boolean('is_late')->default(false);
             $table->unsignedSmallInteger('versions')->default(1);
             $table->text('feedback')->nullable(); // cifrado
@@ -105,7 +105,7 @@ return new class extends Migration
             $table->json('points')->nullable(); // puntos por pregunta (automáticos o revisados)
             $table->decimal('score', 6, 2)->nullable();
             $table->string('status', 20)->default('in_progress'); // in_progress, submitted
-            $table->timestamp('started_at');
+            $table->timestamp('started_at')->useCurrent();
             $table->timestamp('deadline_at')->nullable();
             $table->timestamp('submitted_at')->nullable();
             $table->timestamps();

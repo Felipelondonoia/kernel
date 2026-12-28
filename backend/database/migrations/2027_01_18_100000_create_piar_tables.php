@@ -29,7 +29,7 @@ return new class extends Migration
             $table->timestamp('family_ack_at')->nullable();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->timestamp('generated_at');
+            $table->timestamp('generated_at')->useCurrent();
             $table->timestamps();
 
             $table->unique(['student_id', 'academic_period_id']);
