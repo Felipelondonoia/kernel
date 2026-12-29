@@ -22,7 +22,7 @@ return new class extends Migration
             (clone $list)->where('sort', '>=', $sort)->increment('sort');
             DB::table('admission_requirements')->insert([
                 'institution_id' => $inst, 'name' => 'Certificado de comportamiento', 'description' => 'Expedido por el colegio anterior.',
-                'level_ids' => null, 'is_required' => true, 'sort' => $sort, 'is_active' => true, 'created_at' => now(), 'updated_at' => now(),
+                'level_ids' => null, 'is_required' => false, 'sort' => $sort, 'is_active' => true, 'created_at' => now(), 'updated_at' => now(),
             ]);
         }
     }

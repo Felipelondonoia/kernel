@@ -118,14 +118,14 @@ const BASE = 'http://localhost:5173';
     await s.page.locator(`[data-requirement="${r}"]`).getByRole('button', { name: /Aprobar/ }).click();
     await toast(s.page, new RegExp(`${r.slice(0, 15)}.*aprobado`));
   }
-  check('aprueba los demás documentos', await seen(s.page.getByText(/5 de 6 obligatorios aprobados/)));
+  check('aprueba los demás documentos', await seen(s.page.getByText(/4 de 5 obligatorios aprobados/)));
   await p.goto(trackUrl);
   check('la familia ve el motivo del rechazo', await seen(p.getByText('Rechazado: La copia está cortada.')));
   await p.locator(`[data-requirement="${reqs[0]}"] input[type=file]`).setInputFiles(pdf);
   check('la familia reemplaza el documento', await toast(p, /cargado/));
   await s.page.reload();
   await s.page.locator(`[data-requirement="${reqs[0]}"]`).getByRole('button', { name: /Aprobar/ }).click();
-  check('quedan aprobados todos los obligatorios', await seen(s.page.getByText(/6 de 6 obligatorios aprobados/)));
+  check('quedan aprobados todos los obligatorios', await seen(s.page.getByText(/5 de 5 obligatorios aprobados/)));
   await s.page.getByLabel('Fecha de la entrevista con psicología').fill('2027-01-12T08:00');
   await pick(s.page, 'Psicóloga u orientador', 'Orientación Escolar Demo');
   await s.page.getByLabel('Lugar de la entrevista').fill('Oficina de psicología');

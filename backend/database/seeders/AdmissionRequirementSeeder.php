@@ -13,7 +13,7 @@ class AdmissionRequirementSeeder extends Seeder
         ['Registro civil de nacimiento', 'Copia legible.', true],
         ['Documento de identidad del aspirante', 'Tarjeta de identidad por ambas caras (desde los 7 años).', true],
         ['Certificado de notas del último año cursado', 'Expedido por el colegio anterior.', true],
-        ['Certificado de comportamiento', 'Expedido por el colegio anterior.', true],
+        ['Certificado de comportamiento', 'Expedido por el colegio anterior.', false],
         ['Paz y salvo del colegio anterior', null, false],
         ['Certificado de afiliación a EPS', 'Con fecha no mayor a 30 días.', true],
         ['Documento de identidad del acudiente', null, true],
