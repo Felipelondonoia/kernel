@@ -35,7 +35,7 @@ const BASE = 'http://localhost:5173';
   const pdf = path.join(os.tmpdir(), 'admision-demo.pdf');
   fs.writeFileSync(pdf, '%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n');
 
-  const reqs = ['Registro civil de nacimiento', 'Documento de identidad del aspirante', 'Certificado de notas del último año cursado', 'Certificado de afiliación a EPS', 'Documento de identidad del acudiente'];
+  const reqs = ['Registro civil de nacimiento', 'Documento de identidad del aspirante', 'Certificado de notas del último año cursado', 'Certificado de comportamiento', 'Certificado de afiliación a EPS', 'Documento de identidad del acudiente'];
   const pick = async (page, combo, option) => { await page.getByRole('combobox', { name: combo }).click(); await page.getByRole('option', { name: option, exact: true }).click(); };
 
   // ── Sin enlace de secretaría no hay inscripción ─────────────────────
@@ -96,7 +96,7 @@ const BASE = 'http://localhost:5173';
     await p.locator(`[data-requirement="${r}"] input[type=file]`).setInputFiles(pdf);
     await toast(p, new RegExp(`${r.slice(0, 15)}.*cargado`));
   }
-  check('la familia carga los documentos obligatorios', await seen(p.locator(`[data-requirement="${reqs[4]}"]`, { hasText: 'Por revisar' })));
+  check('la familia carga los documentos obligatorios', await seen(p.locator(`[data-requirement="${reqs[5]}"]`, { hasText: 'Por revisar' })));
   const trackUrl = p.url();
   const reuse = await p.request.get(`${BASE}/api/v1/public/admissions/DEMO?invitacion=${inviteUrl.split('=').pop()}`, { headers: { Accept: 'application/json' } });
   check('el enlace de invitación sirve una sola vez', (await reuse.json()).data.open === false);
@@ -118,14 +118,14 @@ const BASE = 'http://localhost:5173';
     await s.page.locator(`[data-requirement="${r}"]`).getByRole('button', { name: /Aprobar/ }).click();
     await toast(s.page, new RegExp(`${r.slice(0, 15)}.*aprobado`));
   }
-  check('aprueba los demás documentos', await seen(s.page.getByText(/4 de 5 obligatorios aprobados/)));
+  check('aprueba los demás documentos', await seen(s.page.getByText(/5 de 6 obligatorios aprobados/)));
   await p.goto(trackUrl);
   check('la familia ve el motivo del rechazo', await seen(p.getByText('Rechazado: La copia está cortada.')));
   await p.locator(`[data-requirement="${reqs[0]}"] input[type=file]`).setInputFiles(pdf);
   check('la familia reemplaza el documento', await toast(p, /cargado/));
   await s.page.reload();
   await s.page.locator(`[data-requirement="${reqs[0]}"]`).getByRole('button', { name: /Aprobar/ }).click();
-  check('quedan aprobados todos los obligatorios', await seen(s.page.getByText(/5 de 5 obligatorios aprobados/)));
+  check('quedan aprobados todos los obligatorios', await seen(s.page.getByText(/6 de 6 obligatorios aprobados/)));
   await s.page.getByLabel('Fecha de la entrevista con psicología').fill('2027-01-12T08:00');
   await pick(s.page, 'Psicóloga u orientador', 'Orientación Escolar Demo');
   await s.page.getByLabel('Lugar de la entrevista').fill('Oficina de psicología');

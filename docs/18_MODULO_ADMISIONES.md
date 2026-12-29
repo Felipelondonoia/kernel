@@ -51,7 +51,7 @@ Cada aspirante avanza por siete pasos. La ficha del aspirante los muestra arriba
 - El formulario exige la **autorización de tratamiento de datos (Ley 1581)**, rechaza duplicados y a quien ya es estudiante, y tiene protección contra bots.
 - Al enviarlo, la familia recibe por correo su **código de seguimiento y un enlace con una clave secreta** (guardada solo como huella SHA-256). Desde ese enlace consulta el estado, carga documentos, ve sus citas y compromisos y sube el soporte de pago.
 
-**1. Documentos.** La lista se configura por grado (*Configuración → Documentos que se piden*). PDF, JPG o PNG hasta 5 MB, en almacenamiento privado. Secretaría aprueba o rechaza cada uno; el rechazo exige un motivo que la familia ve. Secretaría puede cargar los que la familia lleve en físico.
+**1. Documentos.** La lista viene con los documentos habituales (registro civil, identidad del aspirante y del acudiente, certificado de notas, **certificado de comportamiento**, EPS, paz y salvo y foto) y se ajusta por grado en *Configuración → Documentos que se piden*. PDF, JPG o PNG hasta 5 MB, en almacenamiento privado. Secretaría aprueba o rechaza cada uno; el rechazo exige un motivo que la familia ve. Secretaría puede cargar los que la familia lleve en físico.
 
 **2. Citas.** Secretaría elige fecha, hora, lugar y quién atiende (psicología u orientación; coordinación académica). Al agendar, el aspirante pasa a *En proceso*.
 
