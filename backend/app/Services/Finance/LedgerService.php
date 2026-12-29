@@ -44,7 +44,17 @@ class LedgerService
     public function pay(User $user, Student $student, array $data): Payment
     {
         $this->assertStaff($user, $student->institution_id, 'finance.collect');
-        $payment = DB::transaction(function () use ($user, $student, $data) {
+
+        return $this->record($user->id, $student, $data);
+    }
+
+    /**
+     * Registra un pago ya verificado por otro proceso (por ejemplo, el soporte de pago de matrícula que secretaría
+     * aprobó en Admisiones). Quien llama responde por la autorización.
+     */
+    public function record(int $receivedBy, Student $student, array $data): Payment
+    {
+        $payment = DB::transaction(function () use ($receivedBy, $student, $data) {
             $charges = Charge::where('student_id', $student->id)->whereIn('status', Charge::OPEN)->lockForUpdate()
                 ->when(! empty($data['charge_ids']), fn ($q) => $q->whereIn('id', $data['charge_ids']))
                 ->orderBy('due_on')->orderBy('id')->get();
@@ -58,7 +68,7 @@ class LedgerService
             $payment = Payment::create([
                 'institution_id' => $student->institution_id, 'student_id' => $student->id, 'number' => $this->nextNumber($student->institution_id, $data['paid_on']),
                 'paid_on' => $data['paid_on'], 'amount' => $data['amount'], 'method' => $data['method'], 'bank_reference' => $data['bank_reference'] ?? null,
-                'notes' => $data['notes'] ?? null, 'received_by' => $user->id,
+                'notes' => $data['notes'] ?? null, 'received_by' => $receivedBy,
             ]);
             $left = $data['amount'];
             foreach ($charges as $c) {

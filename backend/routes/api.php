@@ -51,6 +51,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('/', [AdmissionController::class, 'publicSubmit'])->middleware('throttle:admissions-submit')->name('admissions.public.submit');
         Route::get('{code}', [AdmissionController::class, 'publicTrack'])->middleware('throttle:admissions-read')->name('admissions.public.track');
         Route::post('{code}/documents', [AdmissionController::class, 'publicUpload'])->middleware('throttle:admissions-upload')->name('admissions.public.upload');
+        Route::post('{code}/payments', [AdmissionController::class, 'publicPayment'])->middleware('throttle:admissions-upload')->name('admissions.public.payment');
     });
 
     Route::middleware(['auth:sanctum', 'active', 'password.changed', 'throttle:api'])->group(function () {
@@ -234,6 +235,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('admissions/prepare-year', [AdmissionController::class, 'prepareYear'])->name('admissions.prepare');
         Route::put('admissions/settings', [AdmissionController::class, 'saveSettings'])->name('admissions.settings');
         Route::put('admissions/requirements', [AdmissionController::class, 'saveRequirements'])->name('admissions.requirements');
+        Route::put('admissions/interview-test', [AdmissionController::class, 'saveInterviewTest'])->name('admissions.interview_test');
+        Route::get('admissions/invitations', [AdmissionController::class, 'invitations'])->name('admissions.invitations');
+        Route::post('admissions/invitations', [AdmissionController::class, 'invite'])->middleware('throttle:30,1')->name('admissions.invite');
+        Route::post('admissions/invitations/{invitation}/resend', [AdmissionController::class, 'resendInvitation'])->middleware('throttle:30,1')->name('admissions.invitations.resend');
         Route::get('admissions/renewals', [AdmissionController::class, 'renewals'])->name('admissions.renewals');
         Route::post('admissions/renewals/generate', [AdmissionController::class, 'generateRenewals'])->name('admissions.renewals.generate');
         Route::post('admissions/renewals/enroll', [AdmissionController::class, 'enrollRenewals'])->name('admissions.renewals.enroll');
@@ -245,7 +250,12 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('admissions/applicants/{applicant}/documents', [AdmissionController::class, 'staffUpload'])->name('admissions.applicants.upload');
         Route::get('admissions/applicants/{applicant}/documents/{document}', [AdmissionController::class, 'applicantDocument'])->name('admissions.applicants.document');
         Route::post('admissions/applicants/{applicant}/documents/{document}/review', [AdmissionController::class, 'reviewDocument'])->name('admissions.applicants.review');
+        Route::post('admissions/applicants/{applicant}/appointments', [AdmissionController::class, 'appointments'])->name('admissions.applicants.appointments');
         Route::post('admissions/applicants/{applicant}/interview', [AdmissionController::class, 'interview'])->name('admissions.applicants.interview');
+        Route::post('admissions/applicants/{applicant}/validation', [AdmissionController::class, 'validation'])->name('admissions.applicants.validation');
+        Route::post('admissions/applicants/{applicant}/payments', [AdmissionController::class, 'staffPayment'])->name('admissions.applicants.payments');
+        Route::get('admissions/applicants/{applicant}/payments/{payment}', [AdmissionController::class, 'applicantPayment'])->name('admissions.applicants.payment');
+        Route::post('admissions/applicants/{applicant}/payments/{payment}/review', [AdmissionController::class, 'reviewPayment'])->name('admissions.applicants.payment_review');
         Route::post('admissions/applicants/{applicant}/decision', [AdmissionController::class, 'decide'])->name('admissions.applicants.decide');
         Route::post('admissions/applicants/{applicant}/withdraw', [AdmissionController::class, 'withdrawApplicant'])->name('admissions.applicants.withdraw');
         Route::post('admissions/applicants/{applicant}/enroll', [AdmissionController::class, 'enrollApplicant'])->name('admissions.applicants.enroll');

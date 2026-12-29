@@ -9,6 +9,9 @@ export interface Requirement {
 export interface PublicOptions {
   institution: { name: string; code: string }
   open: boolean
+  access: 'invitation' | 'open'
+  needs_invitation: boolean
+  invitation: { guardian_name: string; email: string; academic_level_id: number | null } | null
   message: string | null
   academic_period: { name: string; starts_on: string } | null
   levels: { id: number; name: string; has_seats: boolean }[]
@@ -43,6 +46,7 @@ export interface PreregistrationInput {
   guardian_mobile: string
   consent: boolean
   website?: string
+  invitation?: string
 }
 
 export type DocStatus = 'pending' | 'approved' | 'rejected'
@@ -51,7 +55,62 @@ export interface TrackDocument extends Requirement {
   document: { id?: number; file_name: string; size?: number; status: DocStatus; status_label: string; comment: string | null; uploaded_at: string | null } | null
 }
 
-export type ApplicantStatus = 'submitted' | 'interview' | 'admitted' | 'waitlisted' | 'rejected' | 'enrolled' | 'withdrawn'
+export type ApplicantStatus = 'submitted' | 'in_process' | 'admitted' | 'waitlisted' | 'rejected' | 'enrolled' | 'withdrawn'
+
+export type PaymentStatus = 'pending' | 'verified' | 'rejected'
+
+export interface PaymentSupport {
+  id?: number
+  file_name: string
+  amount: number
+  paid_on: string
+  reference: string | null
+  status: PaymentStatus
+  status_label: string
+  comment: string | null
+  uploaded_at: string | null
+  reviewed_at: string | null
+}
+
+export interface PaymentProgress {
+  expected: number | null
+  verified: number
+  pending: number
+  complete: boolean
+}
+
+export interface Appointment {
+  at: string | null
+  place: string | null
+  user_id?: number | null
+  user?: string | null
+}
+
+export interface TestQuestion {
+  key: string
+  text: string
+  type: 'text' | 'scale'
+}
+
+export interface Invitation {
+  id: number
+  guardian_name: string
+  email: string
+  level: string | null
+  state: 'sent' | 'used' | 'expired' | 'failed'
+  sent_count: number
+  last_sent_at: string | null
+  expires_at: string
+  used_at: string | null
+  by: string | null
+  applicant: { id: number; code: string; name: string } | null
+}
+
+export interface InviteResult {
+  invitation: Invitation
+  url: string
+  mail_sent: boolean
+}
 
 export interface Tracking {
   code: string
@@ -61,7 +120,9 @@ export interface Tracking {
   status: ApplicantStatus
   status_label: string
   message: string
-  interview: { at: string; place: string | null } | null
+  appointments: { psychology: { at: string; place: string | null } | null; coordination: { at: string; place: string | null } | null }
+  commitments: { items: string[]; accepted: boolean } | null
+  payment: (PaymentProgress & { instructions: string | null; supports: PaymentSupport[]; can_upload: boolean }) | null
   can_upload: boolean
   documents: TrackDocument[]
   accept: string[]
@@ -89,7 +150,8 @@ export interface PeriodInfo {
 
 export interface Overview {
   setup: { source: PeriodInfo | null; target: PeriodInfo | null; groups?: number; offerings?: number; assigned?: number; cortes?: number; source_groups?: number; ready: boolean }
-  settings: { open: boolean; message: string | null }
+  settings: { open: boolean; message: string | null; access: 'invitation' | 'open'; payment_instructions: string | null }
+  interview_test: TestQuestion[] | null
   public_url: string
   seats: Seats[]
   renewals: Record<string, number>
@@ -148,6 +210,8 @@ export interface ApplicantRow {
   status_label: string
   documents: DocProgress
   interview_at: string | null
+  coord_at: string | null
+  route: { interview: boolean; validated: boolean; payment: PaymentProgress | null }
   created_at: string | null
 }
 
@@ -178,13 +242,28 @@ export interface ApplicantDetail {
   consent_at: string | null
   documents: TrackDocument[]
   progress: DocProgress
-  interview: { at: string | null; place: string | null; interviewer: string | null; notes: string | null }
+  invited: boolean
+  appointments: { psychology: Appointment; coordination: Appointment }
+  staff: { psychology: { id: number; name: string }[]; coordination: { id: number; name: string }[] } | null
+  interview: {
+    done_at: string | null
+    by: string | null
+    concept: Concept | null
+    concept_label: string | null
+    recommendations: string | null
+    test: (TestQuestion & { answer: string | number | null })[] | null
+    notes: string | null
+    template: TestQuestion[] | null
+  }
+  validation: { at: string | null; by: string | null; result: ValidationResult | null; result_label: string | null; notes: string | null; commitments: string[]; accepted: boolean }
+  payment: PaymentProgress & { supports: PaymentSupport[] }
+  blockers: string[]
   decision: { by: string | null; at: string | null; note: string | null }
   free_seats: number
   groups: { id: number; code: string; name: string; free: number }[]
   enrollment: { id: number; group: string | null; student_id: number | null } | null
   events: { action: string; comment: string | null; by: string; at: string | null }[]
-  can: { review: boolean; upload: boolean; interview: boolean; decide: boolean; enroll: boolean; withdraw: boolean }
+  can: { review: boolean; upload: boolean; schedule: boolean; interview: boolean; validate: boolean; decide: boolean; verify_payment: boolean; upload_payment: boolean; enroll: boolean; withdraw: boolean }
 }
 
 export interface EnrollResult {
@@ -194,3 +273,6 @@ export interface EnrollResult {
   account: { email: string; temporary_password: string | null; existing: boolean } | null
   applicant: ApplicantDetail
 }
+
+export type Concept = 'favorable' | 'favorable_with_notes' | 'not_favorable'
+export type ValidationResult = 'approved' | 'with_commitments' | 'not_approved'

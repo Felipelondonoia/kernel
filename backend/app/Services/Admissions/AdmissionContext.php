@@ -33,18 +33,26 @@ class AdmissionContext
             ->orderBy('starts_on')->first();
     }
 
-    /** @return array{open: bool, message: ?string} */
+    /**
+     * open: se reciben inscripciones; access: «invitation» (solo con el enlace que envía secretaría) u «open» (enlace público);
+     * payment_instructions: cómo pagar la matrícula (cuenta, referencia), que la familia ve al ser admitido.
+     *
+     * @return array{open: bool, message: ?string, access: string, payment_instructions: ?string}
+     */
     public function settings(int $inst): array
     {
         $v = InstitutionSetting::where('institution_id', $inst)->where('key', self::SETTINGS_KEY)->value('value') ?? [];
 
-        return ['open' => (bool) ($v['open'] ?? false), 'message' => $v['message'] ?? null];
+        return ['open' => (bool) ($v['open'] ?? false), 'message' => $v['message'] ?? null,
+            'access' => ($v['access'] ?? 'invitation') === 'open' ? 'open' : 'invitation', 'payment_instructions' => $v['payment_instructions'] ?? null];
     }
 
     public function saveSettings(int $inst, array $data, int $userId): array
     {
+        $current = $this->settings($inst);
         InstitutionSetting::updateOrCreate(['institution_id' => $inst, 'key' => self::SETTINGS_KEY], [
-            'value' => ['open' => (bool) $data['open'], 'message' => $data['message'] ?? null],
+            'value' => ['open' => (bool) $data['open'], 'message' => $data['message'] ?? null, 'access' => $data['access'] ?? $current['access'],
+                'payment_instructions' => array_key_exists('payment_instructions', $data) ? $data['payment_instructions'] : $current['payment_instructions']],
             'description' => 'Inscripciones en línea de aspirantes', 'updated_by' => $userId,
         ]);
 

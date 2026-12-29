@@ -28,24 +28,51 @@ La copia no duplica lo que ya existe: se puede repetir para completar lo que fal
 3. Si la familia responde por otro medio, **secretaría registra la respuesta** en su nombre.
 4. **Secretaría matricula por lotes**: selecciona los confirmados y matricula. El grupo se asigna automáticamente (el mismo grupo del año anterior en el grado siguiente, por ejemplo 601 → 701, si tiene cupo; si no, el de más cupo), o secretaría elige uno. La matrícula del año en curso no se toca.
 
-## 3. Aspirantes nuevos
+## 3. Aspirantes nuevos: la ruta de admisión
 
-1. **Pre-inscripción pública**, sin crear cuenta. Coordinación la abre o cierra en *Configuración* y puede escribir un mensaje para las familias. El formulario:
-   - muestra solo si el grado tiene cupo o va a lista de espera (no publica cuántos cupos hay);
-   - pide los datos del aspirante y del acudiente;
-   - exige la **autorización de tratamiento de datos (Ley 1581)**;
-   - rechaza duplicados y a quien ya es estudiante del colegio;
-   - tiene protección contra bots (campo trampa y límite de envíos por dirección).
-2. Al enviar, la familia recibe un **código de seguimiento y un enlace con una clave secreta**. La clave se guarda cifrada (solo su huella SHA-256): si se pierde, no se puede recuperar.
-3. **Documentos**: la lista se configura por grado (*Configuración → Documentos que se piden*). La familia los carga desde el enlace (PDF, JPG o PNG, hasta 5 MB). Secretaría puede cargar los que la familia lleve en físico. Los archivos se guardan en almacenamiento privado del servidor.
-4. **Revisión**: secretaría aprueba o rechaza cada documento; el rechazo exige un motivo que la familia ve.
-5. **Entrevista**: se programa con fecha, hora y lugar; la familia la ve en su seguimiento. Las notas de la entrevista son reservadas y se guardan cifradas.
-6. **Decisión** (coordinación o rectoría):
-   - *Admitido*: exige todos los documentos obligatorios aprobados y cupo libre en el grado.
-   - *Lista de espera*: la familia ve su puesto.
-   - *No admitido*: exige una nota.
-   - *Desistió*: si la familia retira la solicitud.
-7. **Matrícula** (secretaría): elige el grupo y la plataforma crea la ficha del estudiante, su acudiente y la matrícula. Si el correo del acudiente no tiene cuenta, crea la **cuenta de la familia con una contraseña temporal** que se muestra **una sola vez**. Al entrar por primera vez, la familia debe crear una contraseña propia: hasta hacerlo, la plataforma no le deja usar nada más. Si ya tenía cuenta (por ejemplo, un hermano en el colegio), la familia ve al nuevo estudiante con su cuenta de siempre.
+Cada aspirante avanza por siete pasos. La ficha del aspirante los muestra arriba, con quién es responsable de cada uno, y la plataforma no deja saltarse ninguno.
+
+| Paso | Quién | Qué hace |
+|---|---|---|
+| 0. Enlace de inscripción | Secretaría | Cuando la familia contacta al colegio, secretaría le envía por correo un enlace personal (*Admisiones → Invitaciones*). |
+| 1. Documentos | Familia y secretaría | La familia carga la información básica y los documentos; secretaría los valida. |
+| 2. Citas | Secretaría | Agenda la entrevista con psicología y la cita con coordinación académica. La familia recibe las dos por correo. |
+| 3. Entrevista | Psicología | Diligencia el test de la entrevista en la plataforma y da un concepto. |
+| 4. Validación | Coordinación académica | Valida al aspirante y registra los compromisos de la familia. |
+| 5. Estado | Coordinación académica | Cambia el estado: en proceso, admitido, lista de espera o no admitido. |
+| 6. Pago | Secretaría | Verifica los soportes de pago de la matrícula que sube la familia. |
+| 7. Matrícula | Coordinación académica | Asigna el grupo y crea la ficha del estudiante y la cuenta de la familia. |
+
+**0. Enlace de inscripción**
+- El enlace es personal, sirve una sola vez y vence en 30 días. Se puede reenviar: el enlace anterior deja de servir.
+- Si el correo no sale, la pantalla muestra el enlace para copiarlo y enviarlo por otro medio.
+- El formulario llega con el correo del acudiente y, si secretaría lo indicó, el grado prellenados.
+- Sin enlace, el formulario público dice que la inscripción se hace con el enlace que envía secretaría. En *Configuración* se puede volver a abrir la inscripción para cualquiera con el enlace público.
+- El formulario exige la **autorización de tratamiento de datos (Ley 1581)**, rechaza duplicados y a quien ya es estudiante, y tiene protección contra bots.
+- Al enviarlo, la familia recibe por correo su **código de seguimiento y un enlace con una clave secreta** (guardada solo como huella SHA-256). Desde ese enlace consulta el estado, carga documentos, ve sus citas y compromisos y sube el soporte de pago.
+
+**1. Documentos.** La lista se configura por grado (*Configuración → Documentos que se piden*). PDF, JPG o PNG hasta 5 MB, en almacenamiento privado. Secretaría aprueba o rechaza cada uno; el rechazo exige un motivo que la familia ve. Secretaría puede cargar los que la familia lleve en físico.
+
+**2. Citas.** Secretaría elige fecha, hora, lugar y quién atiende (psicología u orientación; coordinación académica). Al agendar, el aspirante pasa a *En proceso*.
+
+**3. Entrevista con psicología.**
+- El test tiene preguntas abiertas y de escala de 1 a 5. Psicología puede editarlas en *Configuración → Test de la entrevista*.
+- Solo se guarda con todas las preguntas respondidas y un concepto: *favorable*, *favorable con recomendaciones* o *no favorable*. Las recomendaciones son obligatorias si el concepto no es favorable.
+- **Las respuestas y las notas son reservadas de psicología** y se guardan cifradas. Coordinación solo ve el concepto y las recomendaciones. La familia no ve nada del test.
+
+**4. Validación y compromisos.** Coordinación registra el resultado (*cumple*, *cumple con compromisos* o *no cumple*) y los compromisos, y marca si la familia los aceptó en la cita. La familia ve los compromisos en su seguimiento.
+
+**5. Estado.** Para admitir se exigen los documentos obligatorios aprobados, el test de psicología, la validación (que no sea *no cumple*), los compromisos aceptados y cupo libre en el grado. Si falta algo, la ficha dice qué. Coordinación puede devolver a *En proceso* mientras no haya un pago verificado. Al admitir, la familia recibe un correo con el valor de la matrícula y las instrucciones de pago.
+
+**6. Pago.**
+- El valor es la tarifa de **matrícula** del grado configurada en Finanzas. Las instrucciones de pago (cuenta, referencia) se escriben en *Configuración*.
+- La familia sube el soporte con el valor, la fecha y la referencia. Puede haber varios soportes si paga por partes.
+- Secretaría verifica o rechaza cada soporte; el rechazo exige un motivo y se avisa a la familia por correo.
+
+**7. Matrícula.**
+- Solo con el pago completo verificado.
+- Crea la ficha del estudiante, su acudiente y la matrícula. Si el correo del acudiente no tiene cuenta, crea la **cuenta de la familia con una contraseña temporal** que se muestra **una sola vez**; al entrar, la familia debe crear una propia.
+- **Los pagos verificados quedan registrados en Finanzas** como pagos por transferencia aplicados a la cuota de matrícula, con su recibo.
 
 ## Cupos
 
@@ -60,31 +87,39 @@ PDF con los datos del estudiante, el grado y grupo, la sede y jornada, el direct
 | Acción | Rectoría | Coordinación | Secretaría | Orientación | Familia |
 |---|---|---|---|---|---|
 | Ver admisiones | ✓ | ✓ | ✓ | ✓ | |
-| Preparar el año, abrir inscripciones, documentos | ✓ | ✓ | | | |
-| Generar renovación, revisar documentos, matricular | | ✓ | ✓ | | |
-| Programar entrevista y escribir notas | | ✓ | ✓ | ✓ | |
-| Decidir (admitir, lista de espera, no admitir) y resolver promociones | ✓ | ✓ | | | |
-| Renovar la matrícula de sus hijos | | | | | ✓ |
+| Preparar el año, abrir inscripciones, documentos, instrucciones de pago | ✓ | ✓ | | | |
+| Enviar enlaces, revisar documentos, agendar citas, verificar pagos, renovaciones | | ✓ | ✓ | | |
+| Test de la entrevista (diligenciarlo y editar sus preguntas) | | | | ✓ | |
+| Validar, fijar compromisos, cambiar el estado, matricular aspirantes, resolver promociones | ✓ | ✓ | | | |
+| Cargar documentos y soportes de pago, renovar la matrícula de sus hijos | | | | | ✓ |
 
-Cada acción queda en la auditoría, sin el contenido de las notas ni de los datos personales actualizados (solo los nombres de los campos que cambiaron).
+Cada acción queda en la auditoría, sin el contenido del test, de las notas ni de los datos personales actualizados.
 
 ## Datos de demostración
 
 `php artisan migrate:fresh --seed` deja el año 2027 preparado (con un grupo 702 adicional), la pre-inscripción abierta y:
 
 - 210 renovaciones: la mayoría confirmadas, 23 sin respuesta (incluidos los dos hijos de `acudiente@sige.test`), 3 que no continúan, 19 que se gradúan y los de sexto ya matriculados;
-- 9 aspirantes en distintas etapas (pre-inscritos, con documentos rechazados, en entrevista, admitido, en lista de espera, no admitido y matriculado).
+- 11 aspirantes, uno o más en cada paso de la ruta: pre-inscritos (uno con un documento rechazado), con citas agendadas, con el test hecho, con compromisos sin aceptar, admitidos (uno con el soporte de pago por verificar y otro con el soporte rechazado), en lista de espera, no admitido y matriculado con su pago registrado en Finanzas;
+- 2 enlaces de inscripción enviados que la familia aún no usa.
 
-Cuentas: `secretaria@sige.test`, `coordinacion@sige.test`, `acudiente@sige.test` (contraseña demo).
+La demo no envía correos aunque haya SMTP configurado.
+
+Cuentas: `secretaria@sige.test`, `orientacion@sige.test` (psicología), `coordinacion@sige.test`, `acudiente@sige.test` (contraseña demo).
+
+## Correo
+
+Los enlaces, las citas, la admisión y el rechazo de soportes se envían por correo. Requiere el SMTP del `.env` (`MAIL_*`) y `FRONTEND_URL` con la dirección pública del sitio, porque con ella se arman los enlaces. Si el correo falla, la acción se guarda igual y la pantalla muestra el enlace para compartirlo por otro medio.
 
 ## Pruebas
 
-- Backend: `tests/Feature/Api/V1/AdmissionsTest.php` (copia del año, renovación con respuesta de la familia y matrícula por lotes, pre-inscripción pública con documentos, decisión y matrícula con creación de la cuenta, permisos).
+- Backend: `tests/Feature/Api/V1/AdmissionsTest.php` (copia del año, renovación, la ruta completa de la invitación a la matrícula con los correos y el registro en Finanzas, acceso abierto y reenvío de enlaces, permisos).
 - Frontend: `src/features/admissions/admissions.test.tsx`.
-- Navegador: `frontend/e2e/admisiones.cjs` (37 verificaciones). Capturas en `docs/evidencias/admisiones-*.png`.
+- Navegador: `frontend/e2e/admisiones.cjs` (60 verificaciones). Capturas en `docs/evidencias/admisiones-*.png`.
 
 ## Pendiente
 
 - Firma digital del contrato de matrícula.
 - ~~Cobro de la matrícula~~: hecho en Finanzas (las cuotas se generan al matricular y se puede exigir paz y salvo para renovar).
-- Aviso por correo o WhatsApp a las familias (hoy el aviso es en la campana de la plataforma).
+- Aviso por WhatsApp a las familias.
+- Pago en línea del soporte (hoy la familia paga por fuera y carga el comprobante).

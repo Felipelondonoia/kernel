@@ -65,6 +65,18 @@ SESSION_SECURE_COOKIE=true
 SANCTUM_STATEFUL_DOMAINS=kernel.midominio.com
 CORS_ALLOWED_ORIGINS=https://kernel.midominio.com
 
+FRONTEND_URL=https://kernel.midominio.com   # con ella se arman los enlaces que van por correo
+
+# Correo (un buzón del dominio creado en hPanel → Correos)
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.hostinger.com
+MAIL_PORT=465
+MAIL_SCHEME=smtps
+MAIL_USERNAME=admisiones@midominio.com
+MAIL_PASSWORD=la-contraseña-del-buzón
+MAIL_FROM_ADDRESS=admisiones@midominio.com
+MAIL_FROM_NAME="Kernel Aula"
+
 SEED_DEMO_PASSWORD=una-contraseña-propia-larga   # no use la de ejemplo: el repositorio es público
 
 AI_DRIVER=openai           # o anthropic
@@ -132,6 +144,8 @@ En el computador, compile y suba otra vez el frontend, con los dos comandos de l
 | «Invalid default value» al migrar | Versión antigua del código: actualice con `git pull`. |
 | El ingreso vuelve a la pantalla de login | `SESSION_DOMAIN` y `SANCTUM_STATEFUL_DOMAINS` deben ser exactamente el subdominio, sin `https://`, y el sitio debe abrirse con `https://`. |
 | Al recargar una página sale 404 | Falta el `.htaccess` en la carpeta pública: vuelva a ejecutar `deploy.sh`. |
+| Los enlaces de los correos llevan a `localhost` | Falta `FRONTEND_URL` en el `.env`: póngala con la dirección del sitio y ejecute `php artisan config:cache`. |
+| «El correo no salió» al enviar un enlace | Revise `MAIL_*` en el `.env` y que el buzón exista en hPanel; el detalle queda en `storage/logs/laravel.log`. |
 | Se ve la página por defecto de Hostinger | Borre `default.php` de la carpeta pública y suba el frontend. |
 
 ## Verificación

@@ -14,6 +14,7 @@ use App\Models\SubjectOffering;
 use App\Models\TeachingAssignment;
 use App\Models\User;
 use App\Services\Admissions\AdmissionContext;
+use App\Services\Admissions\AdmissionRouteService;
 use App\Services\Admissions\ApplicantService;
 use App\Services\Admissions\RenewalService;
 use App\Services\Admissions\YearSetupService;
@@ -23,18 +24,21 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
-/** Matrícula 2027 de demostración: año preparado, renovaciones en varios estados y aspirantes ficticios. */
+/** Matrícula 2027 de demostración: año preparado, renovaciones en varios estados y aspirantes ficticios en cada paso de la ruta de admisión. */
 class DemoAdmissionsSeeder extends Seeder
 {
-    public function run(AdmissionContext $ctx, YearSetupService $setup, RenewalService $renewals, ApplicantService $applicants): void
+    public function run(AdmissionContext $ctx, YearSetupService $setup, RenewalService $renewals, ApplicantService $applicants, AdmissionRouteService $route): void
     {
+        // Los correos de la demo no salen del servidor, aunque haya SMTP configurado.
+        config(['mail.default' => 'array']);
         $coord = User::where('email', 'coordinacion@sige.test')->first();
         $secretary = User::where('email', 'secretaria@sige.test')->first() ?? $coord;
         if (! $coord || ! $ctx->target($coord->institution_id)) {
             return;
         }
         $inst = Institution::find($coord->institution_id);
-        $ctx->saveSettings($inst->id, ['open' => true, 'message' => 'Inscripciones abiertas hasta el 31 de enero. Cupos limitados.'], $coord->id);
+        $ctx->saveSettings($inst->id, ['open' => true, 'access' => 'invitation', 'message' => 'Inscripciones abiertas hasta el 31 de enero. Cupos limitados.',
+            'payment_instructions' => 'Consigne el valor de la matrícula en la cuenta de ahorros 000-000000-00 del Banco Demo a nombre del colegio, con el código del aspirante como referencia, y cargue aquí el soporte.'], $coord->id);
         $setup->copy($coord, true);
         // Los dos sextos de 2026 no caben en un solo séptimo: el colegio abre «Séptimo B» para 2027.
         $target = $ctx->target($inst->id);
@@ -79,31 +83,39 @@ class DemoAdmissionsSeeder extends Seeder
             ->whereHas('fromEnrollment.group', fn ($q) => $q->whereIn('code', ['601', '602']))->pluck('id')->all();
         $renewals->enroll($secretary, $ids, null);
 
-        // Aspirantes nuevos con datos ficticios.
+        // Aspirantes nuevos con datos ficticios. Cada familia entra con el enlace que le envió secretaría.
         $pdf = Pdf::loadHTML('<p style="font-family: DejaVu Sans">Documento de ejemplo (datos ficticios).</p>')->output();
         $file = fn (string $name) => UploadedFile::fake()->createWithContent($name, $pdf);
         $level = fn (string $code) => AcademicLevel::where('code', $code)->value('id');
         $reqs = AdmissionRequirement::where('institution_id', $inst->id)->where('is_active', true)->orderBy('sort')->get();
+        $counselor = User::where('email', 'orientacion@sige.test')->first() ?? $coord;
+        $template = $route->testTemplate($inst->id);
         $people = [
             ['G6', 'Valeria', 'Ospina', 'Ríos', '1104000001', '2015-03-12', 'F', 'Martha', 'Ríos', 'madre', 'all', 'admitted'],
-            ['G6', 'Samuel', 'Cárdenas', 'Lozano', '1104000002', '2015-07-30', 'M', 'Jorge', 'Cárdenas', 'padre', 'all', 'interview_notes'],
-            ['G7', 'Mariana', 'Quintero', 'Gil', '1104000003', '2014-01-21', 'F', 'Claudia', 'Gil', 'madre', 'all', 'interview'],
+            ['G6', 'Samuel', 'Cárdenas', 'Lozano', '1104000002', '2015-07-30', 'M', 'Jorge', 'Cárdenas', 'padre', 'all', 'admitted'],
+            ['G7', 'Mariana', 'Quintero', 'Gil', '1104000003', '2014-01-21', 'F', 'Claudia', 'Gil', 'madre', 'all', 'commitments'],
             ['G8', 'Tomás', 'Herrera', 'Mejía', '1104000004', '2013-05-05', 'M', 'Lucía', 'Mejía', 'madre', 'some', 'submitted'],
             ['G6', 'Isabella', 'Rendón', 'Vargas', '1104000005', '2015-10-02', 'F', 'Andrés', 'Rendón', 'padre', 'none', 'submitted'],
             ['G9', 'Juan José', 'Arango', 'Pérez', '1104000006', '2012-08-17', 'M', 'Patricia', 'Pérez', 'madre', 'all', 'rejected'],
             ['G11', 'Daniela', 'Mesa', 'Correa', '1104000007', '2009-12-09', 'F', 'Gloria', 'Correa', 'abuela', 'all', 'waitlisted'],
-            ['G7', 'Emilio', 'Zapata', 'Úsuga', '1104000008', '2014-04-14', 'M', 'Sandra', 'Úsuga', 'madre', 'all', 'enrolled'],
+            ['G7', 'Emilio', 'Zapata', 'Úsuga', '1104000008', '2014-04-14', 'M', 'Sandra', 'Úsuga', 'madre', 'all', 'admitted'],
             ['G6', 'Antonia', 'Bedoya', 'Restrepo', '1104000009', '2015-02-27', 'F', 'Felipe', 'Bedoya', 'padre', 'rejected_doc', 'submitted'],
+            ['G8', 'Lucas', 'Giraldo', 'Henao', '1104000010', '2013-09-08', 'M', 'Carolina', 'Henao', 'madre', 'all', 'appointments'],
+            ['G6', 'Sara', 'Montoya', 'Ruiz', '1104000011', '2015-06-19', 'F', 'Diego', 'Montoya', 'padre', 'all', 'interviewed'],
         ];
         foreach ($people as $n => [$lv, $first, $last, $last2, $doc, $birth, $sex, $gFirst, $gLast, $rel, $docs, $stage]) {
-            Carbon::setTestNow(now()->subDays(20 - $n * 2));
+            $email = 'aspirante'.($n + 1).'@familia.test';
+            Carbon::setTestNow(now()->subDays(24 - $n * 2));
+            $inv = $route->invite($secretary, ['guardian_name' => "{$gFirst} {$gLast}", 'email' => $email, 'academic_level_id' => $level($lv)]);
+            parse_str((string) parse_url($inv['url'], PHP_URL_QUERY), $q);
+            Carbon::setTestNow(now()->addDay());
             $res = $applicants->submit($inst, [
                 'academic_level_id' => $level($lv), 'document_type' => 'TI', 'document_number' => $doc, 'first_name' => $first, 'last_name' => $last,
                 'second_last_name' => $last2, 'birth_date' => $birth, 'sex' => $sex, 'address' => 'Calle '.(10 + $n).' # '.(20 + $n).'-'.(30 + $n),
                 'previous_school' => 'Colegio Demo '.chr(65 + $n), 'health_insurer' => 'Nueva EPS', 'has_disability' => false,
                 'guardian_document_type' => 'CC', 'guardian_document_number' => '4300000'.$n, 'guardian_first_name' => $gFirst, 'guardian_last_name' => $gLast,
-                'guardian_relationship' => $rel, 'guardian_email' => 'aspirante'.($n + 1).'@familia.test', 'guardian_mobile' => '30010000'.str_pad((string) $n, 2, '0', STR_PAD_LEFT),
-            ]);
+                'guardian_relationship' => $rel, 'guardian_email' => $email, 'guardian_mobile' => '30010000'.str_pad((string) $n, 2, '0', STR_PAD_LEFT),
+            ], $q['invitacion']);
             Carbon::setTestNow();
             $a = Applicant::where('code', $res['code'])->first();
             $toUpload = match ($docs) {
@@ -116,32 +128,47 @@ class DemoAdmissionsSeeder extends Seeder
                 $a->documents()->each(fn ($d) => $applicants->reviewDocument($secretary, $a, $d, 'approved', null));
             }
             if ($docs === 'rejected_doc') {
-                $d = $a->documents()->first();
-                $applicants->reviewDocument($secretary, $a, $d, 'rejected', 'La copia está borrosa; cárguela de nuevo.');
+                $applicants->reviewDocument($secretary, $a, $a->documents()->first(), 'rejected', 'La copia está borrosa; cárguela de nuevo.');
             }
-            $a->refresh();
-            if (in_array($stage, ['interview', 'interview_notes', 'admitted', 'rejected', 'waitlisted', 'enrolled'], true)) {
-                $applicants->scheduleInterview($coord, $a, now()->addDays(3 + $n)->setTime(8 + $n % 4, 0)->toDateTimeString(), 'Oficina de coordinación');
-                $a->refresh();
+            if ($stage === 'submitted') {
+                continue;
             }
-            if (in_array($stage, ['interview_notes', 'admitted', 'rejected', 'enrolled'], true)) {
-                $applicants->saveInterviewNotes($coord, $a, 'Entrevista con la familia. Buena disposición; viene de un colegio con jornada única.');
+            // 1. Secretaría agenda la entrevista con psicología y la cita con coordinación.
+            $route->scheduleAppointments($secretary, $a->fresh(), [
+                'interview_at' => now()->addDays(2 + $n % 5)->setTime(7 + $n % 4, 30)->toDateTimeString(), 'interview_place' => 'Oficina de psicología', 'interviewer_id' => $counselor->id,
+                'coord_at' => now()->addDays(3 + $n % 5)->setTime(9 + $n % 3, 0)->toDateTimeString(), 'coord_place' => 'Coordinación académica', 'coordinator_id' => $coord->id,
+            ]);
+            if ($stage === 'appointments') {
+                continue;
             }
+            // 2. Psicología registra el test de la entrevista.
+            $answers = collect($template)->mapWithKeys(fn ($t) => [$t['key'] => $t['type'] === 'scale' ? 3 + ($n + strlen($t['key'])) % 3 : 'Respuesta de ejemplo (datos ficticios).'])->all();
+            $concept = in_array($stage, ['commitments', 'rejected'], true) ? 'favorable_with_notes' : 'favorable';
+            $route->saveInterview($counselor, $a->fresh(), $answers, $concept,
+                $concept === 'favorable' ? null : 'Acompañar la adaptación con orientación escolar durante el primer periodo.', 'Notas reservadas de psicología (ficticias).');
+            if ($stage === 'interviewed') {
+                continue;
+            }
+            // 3. Coordinación valida y fija compromisos.
+            match ($stage) {
+                'commitments' => $route->validate($coord, $a->fresh(), 'with_commitments', null, ['Asistir a la escuela de padres', 'Nivelación en matemáticas durante el primer periodo'], false),
+                'rejected' => $route->validate($coord, $a->fresh(), 'not_approved', 'El proceso de nivelación requerido no se ofrece en la jornada solicitada.', [], false),
+                default => $route->validate($coord, $a->fresh(), $n % 2 ? 'with_commitments' : 'approved', null, $n % 2 ? ['Asistir a la escuela de padres'] : [], true),
+            };
+            // 4. Coordinación cambia el estado.
             try {
                 match ($stage) {
-                    'admitted' => $applicants->decide($coord, $a, 'admitted', null),
-                    'rejected' => $applicants->decide($coord, $a, 'rejected', 'No hay oferta para su énfasis de interés en la jornada solicitada.'),
-                    'waitlisted' => $applicants->decide($coord, $a, 'waitlisted', 'Grado sin cupo por ahora.'),
-                    'enrolled' => $applicants->decide($coord, $a, 'admitted', null),
+                    'admitted' => $applicants->decide($coord, $a->fresh(), 'admitted', null),
+                    'rejected' => $applicants->decide($coord, $a->fresh(), 'rejected', 'No cumple la validación de coordinación.'),
+                    'waitlisted' => $applicants->decide($coord, $a->fresh(), 'waitlisted', 'Grado sin cupo por ahora.'),
                     default => null,
                 };
-                if ($stage === 'enrolled') {
-                    $group = AcademicGroup::where('academic_period_id', $a->academic_period_id)->where('academic_level_id', $a->academic_level_id)->orderBy('code')->first();
-                    $applicants->enroll($secretary, $a->fresh(), $group->id);
-                }
             } catch (BusinessRuleException) {
                 $applicants->decide($coord, $a->fresh(), 'waitlisted', 'Grado sin cupo por ahora.');
             }
         }
+        // Enlaces enviados que la familia aún no usa.
+        $route->invite($secretary, ['guardian_name' => 'Ricardo Salinas', 'email' => 'aspirante12@familia.test', 'academic_level_id' => $level('G10')]);
+        $route->invite($secretary, ['guardian_name' => 'Yolanda Patiño', 'email' => 'aspirante13@familia.test']);
     }
 }

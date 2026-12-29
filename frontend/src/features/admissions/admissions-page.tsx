@@ -1,11 +1,12 @@
 import { useSearchParams } from 'react-router'
-import { LayoutDashboard, RefreshCcw, Settings2, UserPlus } from 'lucide-react'
+import { LayoutDashboard, RefreshCcw, Settings2, UserPlus, Mail } from 'lucide-react'
 import { PageHeader } from '@/components/common/page-header'
 import { ErrorState } from '@/components/common/states'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useAdmissionsOverview } from './api'
 import { ApplicantsTab } from './applicants-tab'
+import { InvitationsTab } from './invitations-tab'
 import { RenewalsTab } from './renewals-tab'
 import { SettingsTab } from './settings-tab'
 import { SummaryTab } from './summary-tab'
@@ -13,6 +14,7 @@ import { SummaryTab } from './summary-tab'
 const TABS = [
   { key: 'resumen', label: 'Resumen', icon: LayoutDashboard },
   { key: 'renovaciones', label: 'Renovaciones', icon: RefreshCcw },
+  { key: 'invitaciones', label: 'Invitaciones', icon: Mail },
   { key: 'aspirantes', label: 'Aspirantes', icon: UserPlus },
   { key: 'configuracion', label: 'Configuración', icon: Settings2 },
 ] as const
@@ -39,6 +41,7 @@ export function AdmissionsPage() {
       {!o && !query.isError && <Skeleton className="h-64 w-full" />}
       {o && view === 'resumen' && <SummaryTab o={o} onGo={(v) => setParams({ vista: v })} />}
       {o && view === 'renovaciones' && <RenewalsTab o={o} />}
+      {o && view === 'invitaciones' && <InvitationsTab o={o} />}
       {o && view === 'aspirantes' && <ApplicantsTab o={o} />}
       {o && view === 'configuracion' && <SettingsTab o={o} />}
     </div>

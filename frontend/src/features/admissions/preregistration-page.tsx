@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router'
-import { CheckCircle2, Copy, Loader2, Send } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router'
+import { CheckCircle2, Copy, Loader2, MailCheck, Send } from 'lucide-react'
 import { toast } from 'sonner'
 import { Choice } from '@/components/common/choice'
 import { Badge } from '@/components/ui/badge'
@@ -28,14 +28,20 @@ const SEX = [{ value: 'F', label: 'Femenino' }, { value: 'M', label: 'Masculino'
 /** Pre-matrícula en línea: la familia inscribe al aspirante desde el celular, sin crear cuenta. */
 export function PreregistrationPage() {
   const inst = (useParams().institution ?? '').toUpperCase()
-  const query = usePublicOptions(inst)
+  const invitation = useSearchParams()[0].get('invitacion') ?? undefined
+  const query = usePublicOptions(inst, invitation)
   const [f, setF] = useState<PreregistrationInput>(EMPTY)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
-  const [done, setDone] = useState<{ code: string; token: string } | null>(null)
+  const [done, setDone] = useState<{ code: string; token: string; mail_sent: boolean } | null>(null)
   const o = query.data
   const set = <K extends keyof PreregistrationInput>(k: K, v: PreregistrationInput[K]) => setF((p) => ({ ...p, [k]: v }))
+  // Con invitación, el correo y el grado llegan prellenados.
+  const inv = o?.invitation
+  useEffect(() => {
+    if (inv) setF((p) => ({ ...p, guardian_email: p.guardian_email || inv.email, academic_level_id: p.academic_level_id === '' && inv.academic_level_id ? inv.academic_level_id : p.academic_level_id }))
+  }, [inv])
 
   if (query.isError) return <PublicShell><Card><CardContent className="text-sm">No encontramos la institución. Revise el enlace de inscripción.</CardContent></Card></PublicShell>
   if (!o) return <PublicShell><Skeleton className="h-96 w-full" /></PublicShell>
@@ -47,13 +53,14 @@ export function PreregistrationPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300"><CheckCircle2 /> Pre-inscripción recibida</CardTitle>
-            <CardDescription>Guarde este enlace: con él consulta el estado y carga los documentos. Es personal; no lo comparta.</CardDescription>
+            <CardDescription>Guarde este enlace: con él consulta el estado, carga los documentos y, si el aspirante es admitido, el soporte de pago. Es personal; no lo comparta.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="rounded-lg border p-3">
               <div className="text-muted-foreground text-xs">Código de seguimiento</div>
               <div className="font-mono text-2xl font-semibold tracking-wider" data-testid="tracking-code">{done.code}</div>
             </div>
+            {done.mail_sent && <p className="flex items-center gap-2 text-sm"><MailCheck className="size-4 text-emerald-600" /> También le enviamos el enlace a {f.guardian_email}.</p>}
             <div className="flex flex-col gap-2 sm:flex-row">
               <Button asChild className="flex-1"><Link to={`/inscripciones/${inst}/seguimiento?codigo=${done.code}&clave=${done.token}`}>Cargar los documentos</Link></Button>
               <Button variant="outline" onClick={() => navigator.clipboard?.writeText(url).then(() => toast.success('Enlace copiado.'))}><Copy /> Copiar el enlace</Button>
@@ -85,7 +92,7 @@ export function PreregistrationPage() {
     }
     setSending(true)
     try {
-      setDone(await submitPreregistration(inst, f))
+      setDone(await submitPreregistration(inst, { ...f, invitation }))
       window.scrollTo?.({ top: 0 })
     } catch (err) {
       setErrors(fieldErrors(err))
@@ -111,9 +118,16 @@ export function PreregistrationPage() {
         <p className="text-muted-foreground text-sm">Para aspirantes nuevos. Si su hijo ya estudia en el colegio, renueve la matrícula desde su cuenta de acudiente.</p>
       </div>
       {!o.open ? (
-        <Card><CardContent className="text-sm">{o.message ?? 'Las inscripciones no están abiertas en este momento.'}</CardContent></Card>
+        <Card><CardContent className="text-sm" data-testid="closed">
+          {o.needs_invitation
+            ? invitation
+              ? 'Este enlace de inscripción ya fue usado o venció. Solicite uno nuevo a la secretaría del colegio.'
+              : 'La inscripción de aspirantes se hace con el enlace personal que envía la secretaría del colegio por correo electrónico. Comuníquese con secretaría para solicitarlo.'
+            : (o.message ?? 'Las inscripciones no están abiertas en este momento.')}
+        </CardContent></Card>
       ) : (
         <form onSubmit={submit} className="space-y-4" noValidate>
+          {inv && <p className="rounded-lg border p-3 text-sm">Hola, <strong>{inv.guardian_name}</strong>. Complete la información básica del aspirante; secretaría la validará y le confirmará las citas.</p>}
           {o.message && <p className="rounded-lg border bg-sky-50 p-3 text-sm text-sky-900 dark:bg-sky-950 dark:text-sky-100">{o.message}</p>}
           <Card>
             <CardHeader><CardTitle className="text-base">1. Grado al que aspira</CardTitle></CardHeader>

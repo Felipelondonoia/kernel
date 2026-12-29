@@ -157,9 +157,9 @@ final class PermissionCatalog
         ]],
         'admissions' => ['label' => 'Admisiones y matrícula', 'actions' => [
             'view' => 'Consultar aspirantes, renovaciones y cupos',
-            'manage' => 'Revisar documentos, matricular aspirantes admitidos y renovaciones',
-            'interview' => 'Programar entrevistas y registrar sus notas',
-            'decide' => 'Admitir o no admitir aspirantes y resolver la promoción pendiente',
+            'manage' => 'Enviar enlaces de inscripción, revisar documentos, agendar citas, verificar pagos y matricular renovaciones',
+            'interview' => 'Registrar el test de la entrevista con psicología',
+            'decide' => 'Validar y fijar compromisos, cambiar el estado del aspirante, matricularlo y resolver la promoción pendiente',
             'setup' => 'Preparar el año siguiente, requisitos y apertura de inscripciones',
             'renew' => 'Confirmar como familia la renovación de matrícula',
         ]],
@@ -238,7 +238,7 @@ final class PermissionCatalog
                 'coexistence.view', 'coexistence.create', 'coexistence.manage',
                 'documents.view', 'documents.issue', 'documents.comment', 'planning.view', 'planning.review', 'evaluation.view', 'evaluation.homologate',
                 'analytics.view', 'analytics.alerts', 'analytics.followup', 'analytics.configure', 'analytics.reports', 'inclusion.view', 'inclusion.create', 'inclusion.review',
-                'admissions.view', 'admissions.manage', 'admissions.interview', 'admissions.decide', 'admissions.setup', 'ai.use', 'ai.usage',
+                'admissions.view', 'admissions.manage', 'admissions.decide', 'admissions.setup', 'ai.use', 'ai.usage',
             ]),
 
             RoleName::AcademicSecretary->value => [
@@ -249,7 +249,7 @@ final class PermissionCatalog
                 'schedules.view', 'attendance.view', 'grades.view', 'leave_requests.view',
                 'announcements.view', 'announcements.create', 'reports.view', 'reports.export',
                 'documents.view', 'documents.issue', 'messages.send', 'messages.contact_any', 'evaluation.view', 'evaluation.homologate', 'analytics.reports',
-                'admissions.view', 'admissions.manage', 'admissions.interview', 'finance.view',
+                'admissions.view', 'admissions.manage', 'finance.view',
             ],
 
             RoleName::Teacher->value => [

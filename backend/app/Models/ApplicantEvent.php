@@ -14,6 +14,9 @@ class ApplicantEvent extends Model
     public const ACTIONS = [
         'submitted' => 'Pre-inscripción recibida', 'document_uploaded' => 'Documento cargado', 'document_approved' => 'Documento aprobado',
         'document_rejected' => 'Documento rechazado', 'interview' => 'Entrevista programada', 'interview_notes' => 'Notas de entrevista',
+        'appointments' => 'Citas programadas', 'interview_test' => 'Entrevista con psicología registrada', 'validated' => 'Validación de coordinación',
+        'in_process' => 'Vuelve a «en proceso»', 'payment_uploaded' => 'Soporte de pago cargado', 'payment_verified' => 'Pago verificado',
+        'payment_rejected' => 'Soporte de pago rechazado',
         'admitted' => 'Admitido', 'waitlisted' => 'En lista de espera', 'rejected' => 'No admitido', 'enrolled' => 'Matriculado', 'withdrawn' => 'Desistió',
     ];
 

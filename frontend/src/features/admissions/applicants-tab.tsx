@@ -26,7 +26,7 @@ export function ApplicantsTab({ o }: { o: Overview }) {
   const d = query.data
   const funnel: [string, number][] = d ? [
     ['Pre-inscritos', d.counts.total - (d.counts.withdrawn ?? 0)],
-    ['En entrevista', d.counts.interview ?? 0],
+    ['En proceso', d.counts.in_process ?? 0],
     ['Admitidos', (d.counts.admitted ?? 0) + (d.counts.enrolled ?? 0)],
     ['Matriculados', d.counts.enrolled ?? 0],
   ] : []
@@ -80,7 +80,14 @@ export function ApplicantsTab({ o }: { o: Overview }) {
                   </TableCell>
                   <TableCell>
                     <Badge className={APPLICANT_CLASS[a.status]}>{a.status_label}</Badge>
-                    {a.status === 'interview' && a.interview_at && <div className="text-muted-foreground mt-0.5 text-xs">{formatDateTime(a.interview_at)}</div>}
+                    {a.status === 'in_process' && (
+                      <div className="text-muted-foreground mt-0.5 text-xs">
+                        {a.route.validated ? 'Validado' : a.route.interview ? 'Test listo · falta validar' : a.interview_at ? `Psicología: ${formatDateTime(a.interview_at)}` : 'Sin citas'}
+                      </div>
+                    )}
+                    {a.status === 'admitted' && a.route.payment && (
+                      <div className="text-muted-foreground mt-0.5 text-xs">{a.route.payment.complete ? 'Pago verificado' : a.route.payment.pending ? 'Pago por verificar' : 'Pago pendiente'}</div>
+                    )}
                   </TableCell>
                   <TableCell><Link to={`/matricula/aspirantes/${a.id}`} aria-label={`Abrir ${a.name}`}><ChevronRight className="text-muted-foreground size-4" /></Link></TableCell>
                 </TableRow>
