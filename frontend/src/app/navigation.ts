@@ -1,4 +1,4 @@
-import { Sparkles, Wallet, ClipboardPen, RefreshCcw, HandHeart, ChartNoAxesCombined, CalendarCheck2, ListChecks, PencilRuler, Route as RouteIcon, CalendarRange, Megaphone, MessagesSquare, FileBadge, HeartHandshake, Inbox, BookOpen, Backpack, ClipboardCheck, Presentation, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, NotebookPen, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import { FolderOpen, Library, Sparkles, Wallet, ClipboardPen, RefreshCcw, HandHeart, ChartNoAxesCombined, CalendarCheck2, ListChecks, PencilRuler, Route as RouteIcon, CalendarRange, Megaphone, MessagesSquare, FileBadge, HeartHandshake, Inbox, BookOpen, Backpack, ClipboardCheck, Presentation, BriefcaseBusiness, CalendarDays, CalendarClock, DoorOpen, GraduationCap, Grid3x3, History, LayoutDashboard, NotebookPen, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
 
 export interface NavItem {
   path: string
@@ -32,6 +32,8 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/planeacion', label: 'Planeación', icon: RouteIcon, permissions: ['planning.view', 'planning.create'], section: 'Académico' },
   { path: '/calificaciones', label: 'Calificaciones', icon: NotebookPen, permissions: ['grades.view', 'grades.create'], section: 'Académico' },
   { path: '/evaluacion', label: 'Evaluación', icon: ListChecks, permissions: ['evaluation.manage', 'evaluation.view', 'evaluation.homologate'], section: 'Académico' },
+  { path: '/recursos', label: 'Recursos', icon: Library, permissions: ['resources.use'], section: 'Académico' },
+  { path: '/mis-recursos', label: 'Mis recursos', icon: FolderOpen, permissions: ['resources.view_own'], section: 'Académico' },
   { path: '/mis-actividades', label: 'Mis actividades', icon: PencilRuler, permissions: ['evaluation.submit'], section: 'Académico' },
   { path: '/asistencia', label: 'Asistencia', icon: ClipboardCheck, permissions: ['attendance.view'], section: 'Académico' },
   { path: '/convivencia', label: 'Convivencia', icon: HeartHandshake, permissions: ['coexistence.view', 'coexistence.view_own', 'coexistence.create'], section: 'Académico' },
@@ -77,6 +79,8 @@ export const BREADCRUMB_LABELS: Record<string, string> = {
   evaluacion: 'Evaluación',
   homologaciones: 'Homologaciones',
   'mis-actividades': 'Mis actividades',
+  recursos: 'Recursos',
+  'mis-recursos': 'Mis recursos',
   cortes: 'Cortes y cierre',
   solicitudes: 'Solicitudes de cambio',
   'mis-clases': 'Mis clases',

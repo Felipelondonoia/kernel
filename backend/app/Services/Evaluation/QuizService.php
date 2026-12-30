@@ -397,7 +397,7 @@ class QuizService
     }
 
     /** @return list<array<string, mixed>> */
-    private function normalizeQuestions(array $questions): array
+    public function normalizeQuestions(array $questions): array
     {
         $out = [];
         $errors = [];

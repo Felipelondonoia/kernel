@@ -55,7 +55,7 @@ class DemoEvaluationSeeder extends Seeder
         ['type' => 'true_false', 'prompt' => 'La moraleja es propia de las fábulas.', 'points' => 1, 'options' => [['text' => 'Verdadero', 'correct' => true], ['text' => 'Falso', 'correct' => false]]],
         ['type' => 'true_false', 'prompt' => 'En una noticia, el titular va al final del texto.', 'points' => 1, 'options' => [['text' => 'Verdadero', 'correct' => false], ['text' => 'Falso', 'correct' => true]]],
         ['type' => 'short', 'prompt' => '¿Cómo se llama quien cuenta la historia en un relato?', 'points' => 1, 'accepted_answers' => ['narrador', 'narradora', 'el narrador', 'la narradora']],
-        ['type' => 'short', 'prompt' => 'Escriba un sinónimo de «alegre».', 'points' => 1, 'accepted_answers' => ['feliz', 'contento', 'contenta', 'dichoso', 'dichosa', 'jubiloso']],
+        ['type' => 'short', 'prompt' => 'Escriba un sinónimo de «alegre».', 'points' => 1, 'accepted_answers' => ['feliz', 'contento', 'contenta', 'dichoso', 'dichosa']],
     ];
 
     private const RUBRIC = [

@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\PiarController;
 use App\Http\Controllers\Api\V1\PlanningController;
 use App\Http\Controllers\Api\V1\RecoveryController;
+use App\Http\Controllers\Api\V1\ResourceController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\StudentController;
@@ -307,6 +308,36 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('homologations', [RecoveryController::class, 'homologations'])->name('homologations.index');
         Route::get('homologations/students/{student}', [RecoveryController::class, 'studentHomologations'])->name('homologations.student');
         Route::put('homologations/students/{student}', [RecoveryController::class, 'saveHomologations'])->name('homologations.save');
+        // Recursos: biblioteca y banco de preguntas.
+        Route::prefix('resources')->name('resources.')->controller(ResourceController::class)->group(function () {
+            Route::get('options', 'options')->name('options');
+            Route::get('questions', 'questions')->name('questions');
+            Route::post('questions', 'storeQuestion')->middleware('throttle:60,1')->name('questions.store');
+            Route::post('questions/pick', 'pickQuestions')->name('questions.pick');
+            Route::post('questions/from-quiz/{assessment}', 'importQuiz')->name('questions.import');
+            Route::put('questions/{question}', 'updateQuestion')->name('questions.update');
+            Route::delete('questions/{question}', 'destroyQuestion')->name('questions.destroy');
+            Route::post('questions/{question}/remove', 'removeQuestion')->name('questions.remove');
+            Route::post('questions/{question}/restore', 'restoreQuestion')->name('questions.restore');
+            Route::delete('shares/{share}', 'unshare')->name('shares.destroy');
+            Route::get('suggestions/{offering}', 'suggestions')->name('suggestions');
+            Route::post('units/{unit}', 'attachToUnit')->name('units.attach');
+            Route::delete('units/{unit}/{resource}', 'detachFromUnit')->name('units.detach');
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->middleware('throttle:30,1')->name('store');
+            Route::get('{resource}', 'show')->whereNumber('resource')->name('show');
+            Route::post('{resource}', 'update')->whereNumber('resource')->name('update'); // POST: admite reemplazar el archivo
+            Route::delete('{resource}', 'destroy')->whereNumber('resource')->name('destroy');
+            Route::get('{resource}/download', 'download')->name('download');
+            Route::post('{resource}/open', 'open')->name('open');
+            Route::post('{resource}/rate', 'rate')->name('rate');
+            Route::post('{resource}/feature', 'feature')->name('feature');
+            Route::post('{resource}/remove', 'remove')->name('remove');
+            Route::post('{resource}/restore', 'restore')->name('restore');
+            Route::post('{resource}/share', 'share')->name('share');
+        });
+        Route::get('my-resources', [ResourceController::class, 'mine'])->name('my_resources.index');
+        Route::get('my-resources/{share}/download', [ResourceController::class, 'studentDownload'])->name('my_resources.download');
         Route::get('my-activities', [StudentWorkController::class, 'index'])->name('my_activities.index');
         Route::get('my-activities/{assessment}', [StudentWorkController::class, 'show'])->name('my_activities.show');
         Route::post('my-activities/{assessment}/submission', [StudentWorkController::class, 'submit'])->name('my_activities.submit');

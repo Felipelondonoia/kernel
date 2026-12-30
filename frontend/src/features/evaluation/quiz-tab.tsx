@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Eye, EyeOff, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { Check, Eye, EyeOff, Library, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Choice } from '@/components/common/choice'
 import { EmptyState, ErrorState } from '@/components/common/states'
@@ -20,6 +20,8 @@ import type { GradingScale } from '@/features/grades/types'
 import { useAttempt, useQuizActions, useQuizOverview } from './api'
 import { AiButton } from '@/features/ai/ai-parts'
 import { QuizAiDialog } from './quiz-ai-dialog'
+import { BankPickerDialog, SaveToBankDialog } from '@/features/resources/bank-dialogs'
+import { useAuth } from '@/features/auth/use-auth'
 import { QUESTION_TYPES, emptyQuestion, formatDate, fromLocalInput, questionError, toLocalInput } from './logic'
 import { ScoreBadge } from './rubric-tab'
 import type { QuizInfo, QuizQuestion, QuizSettings } from './types'
@@ -30,6 +32,8 @@ export function QuizTab({ assessmentId, scale, canManage, closed }: { assessment
   const [editing, setEditing] = useState(false)
   const [attemptId, setAttemptId] = useState<number | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [savingToBank, setSavingToBank] = useState(false)
+  const { can } = useAuth()
 
   if (overview.isError) return <ErrorState error={overview.error} onRetry={() => overview.refetch()} />
   if (!overview.data) return <Skeleton className="h-64 w-full" />
@@ -90,9 +94,13 @@ export function QuizTab({ assessmentId, scale, canManage, closed }: { assessment
               {counts.submitted + counts.in_progress === 0 && <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(true)}><Trash2 /> Eliminar</Button>}
             </div>
           )}
+          {canManage && can('resources.use') && quiz.questions_count > 0 && (
+            <Button variant="outline" size="sm" onClick={() => setSavingToBank(true)}><Library /> Guardar en el banco</Button>
+          )}
         </CardHeader>
         {quiz.instructions && <CardContent className="text-sm">{quiz.instructions}</CardContent>}
       </Card>
+      {savingToBank && <SaveToBankDialog assessmentId={assessmentId} count={quiz.questions_count} onClose={() => setSavingToBank(false)} />}
 
       <Card className="py-0">
         <CardContent className="p-0">
@@ -217,6 +225,8 @@ function QuizEditor({ assessmentId, quiz, locked, onCancel, onSave }: { assessme
   const [questions, setQuestions] = useState<QuizQuestion[]>(quiz?.questions?.map((q) => ({ ...q })) ?? [emptyQuestion()])
   const [showErrors, setShowErrors] = useState(false)
   const [aiOpen, setAiOpen] = useState(false)
+  const [bankOpen, setBankOpen] = useState(false)
+  const { can } = useAuth()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const setQ = (i: number, patch: Partial<QuizQuestion>) => setQuestions((qs) => qs.map((q, j) => (j === i ? { ...q, ...patch } : q)))
@@ -328,9 +338,11 @@ function QuizEditor({ assessmentId, quiz, locked, onCancel, onSave }: { assessme
       {!locked && (
         <div className="flex flex-wrap items-start gap-2">
           <Button variant="outline" onClick={() => setQuestions((qs) => [...qs, emptyQuestion()])}><Plus /> Agregar pregunta</Button>
+          {can('resources.use') && <Button variant="outline" onClick={() => setBankOpen(true)}><Library /> Agregar desde el banco</Button>}
           <AiButton feature="quiz_questions" size="default" onClick={() => setAiOpen(true)}>Generar preguntas con IA</AiButton>
         </div>
       )}
+      {bankOpen && <BankPickerDialog onClose={() => setBankOpen(false)} onAdd={(added) => setQuestions((qs) => [...qs.filter((q) => q.prompt.trim() || q.id), ...added])} />}
       {aiOpen && (
         <QuizAiDialog assessmentId={assessmentId} onClose={() => setAiOpen(false)}
           onAdd={(added) => setQuestions((qs) => [...qs.filter((q) => q.prompt.trim() || q.id), ...added])} />

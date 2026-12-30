@@ -113,3 +113,7 @@ Ver endpoints (`/api/v1/ai/*`), permisos y códigos de error `ai_*` en `20_MODUL
 - `GET /auth/me` entrega los permisos efectivos para adaptar la navegación; el backend sigue autorizando cada operación.
 - Ante `401` con `code=account_inactive` o `unauthenticated`, borrar el token y volver al login.
 - Los tipos TypeScript del contrato están en `frontend/src/types/api.ts` y pueden extraerse a un paquete compartido.
+
+## Recursos
+
+Ver endpoints (`/api/v1/resources/*` y `/api/v1/my-resources`), permisos y reglas de visibilidad en `22_MODULO_RECURSOS.md`.

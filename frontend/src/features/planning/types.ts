@@ -25,6 +25,7 @@ export interface PlanUnit {
   topics: string | null
   starts_on: string
   ends_on: string
+  resources?: { id: number; title: string; kind: 'file' | 'link'; format: import('@/features/resources/types').ResourceFormat; url: string | null; file_name: string | null }[]
 }
 
 export interface PlanEvent {

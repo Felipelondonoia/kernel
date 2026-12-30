@@ -121,6 +121,19 @@ export const routes: RouteObject[] = [
             ],
           },
           {
+            element: <RequirePermission permission={['resources.use']} />,
+            children: [
+              { path: '/recursos', ...page(async () => ({ Component: (await import('@/features/resources/resources-page')).ResourcesPage })) },
+              { path: '/recursos/:id', ...page(async () => ({ Component: (await import('@/features/resources/resource-page')).ResourcePage })) },
+            ],
+          },
+          {
+            element: <RequirePermission permission={['resources.view_own']} />,
+            children: [
+              { path: '/mis-recursos', ...page(async () => ({ Component: (await import('@/features/resources/my-resources-page')).MyResourcesPage })) },
+            ],
+          },
+          {
             element: <RequirePermission permission={['evaluation.submit']} />,
             children: [
               { path: '/mis-actividades', ...page(async () => ({ Component: (await import('@/features/evaluation/my-activities-page')).MyActivitiesPage })) },

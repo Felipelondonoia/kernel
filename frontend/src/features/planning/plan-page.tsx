@@ -15,6 +15,7 @@ import { usePlan, usePlanActions } from './api'
 import { CopyPlanDialog } from './copy-plan-dialog'
 import { PlanActivities } from './plan-activities'
 import { PlanForm } from './plan-form'
+import { UnitResources } from '@/features/resources/unit-resources'
 import { StatusBadge } from './status-badge'
 import { CONTENT_FIELDS, shortRange } from './status'
 import type { PlanDetail } from './types'
@@ -167,6 +168,7 @@ function PlanBody({ detail }: { detail: PlanDetail }) {
 
       {editable ? <PlanForm detail={detail} onDirtyChange={onDirty} /> : <PlanReadOnly detail={detail} />}
 
+      <UnitResources detail={detail} />
       <PlanActivities detail={detail} editable={detail.can_edit} />
 
       <Card>

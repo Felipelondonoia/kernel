@@ -148,7 +148,7 @@ class LessonPlanService
         $this->assertView($user, $offering);
         $this->gradebook->assertSamePeriod($offering, $period);
         $offering->loadMissing(['subject', 'group.level', 'leadAssignment.teacher.person', 'period']);
-        $plan = LessonPlan::with(['units', 'events.user:id,name', 'reviewer:id,name', 'editor:id,name'])
+        $plan = LessonPlan::with(['units.resources', 'events.user:id,name', 'reviewer:id,name', 'editor:id,name'])
             ->where('subject_offering_id', $offering->id)->where('assessment_period_id', $period->id)->first();
         $scale = GradingScale::defaultFor($offering->institution_id);
         $activities = $this->activities($offering, $period);
@@ -491,6 +491,8 @@ class LessonPlanService
             'units' => $plan->units->map(fn (LessonPlanUnit $u) => [
                 'id' => $u->id, 'title' => $u->title, 'topics' => $u->topics,
                 'starts_on' => $u->starts_on->toDateString(), 'ends_on' => $u->ends_on->toDateString(),
+                'resources' => $u->resources->whereNull('removed_at')->map(fn ($r) => ['id' => $r->id, 'title' => $r->title, 'kind' => $r->kind,
+                    'format' => $r->format(), 'url' => $r->kind === 'link' ? $r->url : null, 'file_name' => $r->file_name])->values(),
             ])->values(),
             'submitted_at' => $plan->submitted_at?->toIso8601String(),
             'reviewed_at' => $plan->reviewed_at?->toIso8601String(),
