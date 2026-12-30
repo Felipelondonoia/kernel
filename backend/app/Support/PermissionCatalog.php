@@ -168,6 +168,10 @@ final class PermissionCatalog
             'curate' => 'Destacar o retirar recursos y preguntas de la institución',
             'view_own' => 'Ver los recursos que sus docentes publican para su grupo',
         ]],
+        'loans' => ['label' => 'Reservas y préstamos', 'actions' => [
+            'book' => 'Reservar salas especializadas y equipos (video beam, portátiles…) y ver la agenda',
+            'manage' => 'Administrar el inventario, entregar y recibir equipos y cancelar cualquier reserva',
+        ]],
         'ai' => ['label' => 'Motor de IA', 'actions' => [
             'use' => 'Generar borradores con IA (siempre con revisión humana)',
             'usage' => 'Consultar el registro de generaciones y su costo',
@@ -226,7 +230,7 @@ final class PermissionCatalog
                 'messages.send', 'messages.contact_any',
                 'coexistence.view', 'documents.view', 'documents.issue', 'documents.revoke', 'planning.view', 'planning.review', 'evaluation.view',
                 'analytics.view', 'analytics.alerts', 'analytics.reports', 'inclusion.view',
-                'admissions.view', 'admissions.decide', 'admissions.setup', 'finance.view', 'finance.reports', 'ai.use', 'ai.usage', 'resources.use', 'resources.curate',
+                'admissions.view', 'admissions.decide', 'admissions.setup', 'finance.view', 'finance.reports', 'ai.use', 'ai.usage', 'resources.use', 'resources.curate', 'loans.book',
                 'students.export', 'teachers.export', 'enrollments.export', 'attendance.export', 'grades.export',
             ]),
 
@@ -243,7 +247,7 @@ final class PermissionCatalog
                 'coexistence.view', 'coexistence.create', 'coexistence.manage',
                 'documents.view', 'documents.issue', 'documents.comment', 'planning.view', 'planning.review', 'evaluation.view', 'evaluation.homologate',
                 'analytics.view', 'analytics.alerts', 'analytics.followup', 'analytics.configure', 'analytics.reports', 'inclusion.view', 'inclusion.create', 'inclusion.review',
-                'admissions.view', 'admissions.manage', 'admissions.decide', 'admissions.setup', 'ai.use', 'ai.usage', 'resources.use', 'resources.curate',
+                'admissions.view', 'admissions.manage', 'admissions.decide', 'admissions.setup', 'ai.use', 'ai.usage', 'resources.use', 'resources.curate', 'loans.book', 'loans.manage',
             ]),
 
             RoleName::AcademicSecretary->value => [
@@ -254,7 +258,7 @@ final class PermissionCatalog
                 'schedules.view', 'attendance.view', 'grades.view', 'leave_requests.view',
                 'announcements.view', 'announcements.create', 'reports.view', 'reports.export',
                 'documents.view', 'documents.issue', 'messages.send', 'messages.contact_any', 'evaluation.view', 'evaluation.homologate', 'analytics.reports',
-                'admissions.view', 'admissions.manage', 'finance.view',
+                'admissions.view', 'admissions.manage', 'finance.view', 'loans.book',
             ],
 
             RoleName::Teacher->value => [
@@ -264,7 +268,7 @@ final class PermissionCatalog
                 'activities.delete', 'leave_requests.view_own', 'leave_requests.create',
                 'followups.view_own', 'followups.create', 'announcements.view', 'reports.view',
                 'coexistence.view_own', 'coexistence.create', 'documents.comment',
-                'announcements.create_own', 'messages.send', 'planning.create', 'evaluation.manage', 'analytics.view_own', 'analytics.followup', 'inclusion.view_own', 'inclusion.create', 'ai.use', 'resources.use',
+                'announcements.create_own', 'messages.send', 'planning.create', 'evaluation.manage', 'analytics.view_own', 'analytics.followup', 'inclusion.view_own', 'inclusion.create', 'ai.use', 'resources.use', 'loans.book',
             ],
 
             RoleName::Student->value => [
@@ -285,7 +289,7 @@ final class PermissionCatalog
                 'attendance.view', 'followups.view', 'followups.create', 'followups.view_confidential', 'announcements.view',
                 'coexistence.view', 'coexistence.create', 'coexistence.manage', 'coexistence.referrals',
                 'messages.send', 'messages.contact_any', 'analytics.alerts', 'analytics.followup', 'inclusion.view', 'inclusion.create', 'inclusion.review',
-                'admissions.view', 'admissions.interview', 'ai.use',
+                'admissions.view', 'admissions.interview', 'ai.use', 'loans.book',
             ],
 
             RoleName::Treasurer->value => [
@@ -294,7 +298,7 @@ final class PermissionCatalog
             ],
 
             RoleName::AdministrativeStaff->value => [
-                'dashboard.view', 'announcements.view', 'leave_requests.view_own', 'leave_requests.create',
+                'dashboard.view', 'announcements.view', 'leave_requests.view_own', 'leave_requests.create', 'loans.book', 'loans.manage',
             ],
         ];
     }

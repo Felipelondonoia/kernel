@@ -128,6 +128,12 @@ export const routes: RouteObject[] = [
             ],
           },
           {
+            element: <RequirePermission permission={['loans.book']} />,
+            children: [
+              { path: '/reservas', ...page(async () => ({ Component: (await import('@/features/loans/loans-page')).LoansPage })) },
+            ],
+          },
+          {
             element: <RequirePermission permission={['resources.view_own']} />,
             children: [
               { path: '/mis-recursos', ...page(async () => ({ Component: (await import('@/features/resources/my-resources-page')).MyResourcesPage })) },

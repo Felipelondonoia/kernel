@@ -2,6 +2,7 @@
 
 use App\Models\Institution;
 use App\Services\Finance\LedgerService;
+use App\Services\Resources\LoanService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -20,3 +21,14 @@ Artisan::command('finance:late-fees', function () {
 })->purpose('Calcula el recargo por mora de las cuotas vencidas');
 
 Schedule::command('finance:late-fees')->dailyAt('01:15');
+
+// Aviso a quien tiene equipos prestados sin devolver después de la hora pactada.
+Artisan::command('loans:overdue', function () {
+    $n = 0;
+    foreach (Institution::pluck('id') as $inst) {
+        $n += app(LoanService::class)->remindOverdue($inst);
+    }
+    $this->info("Préstamos vencidos avisados: {$n}");
+})->purpose('Avisa a quien no ha devuelto equipos prestados');
+
+Schedule::command('loans:overdue')->weekdays()->at('17:30')->timezone('America/Bogota');

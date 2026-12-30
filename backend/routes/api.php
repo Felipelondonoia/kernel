@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\EvaluationController;
 use App\Http\Controllers\Api\V1\FinanceController;
 use App\Http\Controllers\Api\V1\GradingController;
 use App\Http\Controllers\Api\V1\GroupController;
+use App\Http\Controllers\Api\V1\LoanController;
 use App\Http\Controllers\Api\V1\MasterScheduleController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\PiarController;
@@ -335,6 +336,21 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('{resource}/remove', 'remove')->name('remove');
             Route::post('{resource}/restore', 'restore')->name('restore');
             Route::post('{resource}/share', 'share')->name('share');
+        });
+        // Reservas de salas y préstamo de equipos.
+        Route::prefix('loans')->name('loans.')->controller(LoanController::class)->group(function () {
+            Route::get('options', 'options')->name('options');
+            Route::get('availability', 'availability')->name('availability');
+            Route::get('agenda', 'agenda')->name('agenda');
+            Route::get('mine', 'mine')->name('mine');
+            Route::post('bookings', 'store')->middleware('throttle:30,1')->name('bookings.store');
+            Route::post('bookings/{booking}/cancel', 'cancel')->name('bookings.cancel');
+            Route::post('bookings/{booking}/deliver', 'deliver')->name('bookings.deliver');
+            Route::post('bookings/{booking}/receive', 'receive')->name('bookings.receive');
+            Route::get('desk', 'desk')->name('desk');
+            Route::get('items', 'inventory')->name('items.index');
+            Route::post('items', 'storeItem')->name('items.store');
+            Route::put('items/{item}', 'updateItem')->name('items.update');
         });
         Route::get('my-resources', [ResourceController::class, 'mine'])->name('my_resources.index');
         Route::get('my-resources/{share}/download', [ResourceController::class, 'studentDownload'])->name('my_resources.download');

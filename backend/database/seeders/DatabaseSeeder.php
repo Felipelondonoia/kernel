@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             DemoFinanceSeeder::class,
             DemoAdmissionPaymentsSeeder::class,
             DemoResourcesSeeder::class,
+            DemoLoansSeeder::class,
         ]);
     }
 }
