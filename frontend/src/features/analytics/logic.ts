@@ -9,8 +9,8 @@ export const num = (v: number | null | undefined, decimals = 1) =>
 
 export const RISK_LABEL: Record<Risk, string> = { red: 'Riesgo alto', yellow: 'En observación', green: 'Sin alertas' }
 
-/** Pasos de la rampa azul ordinal (validada: el más claro supera 2:1 sobre fondo claro y el más oscuro sobre fondo oscuro). */
-export const LEVEL_RAMP = ['#84b9f3', '#519ced', '#2370cd', '#1757ac']
+/** Pasos de la rampa violeta de la marca, ordinal (el más claro supera 2:1 sobre fondo claro y el más oscuro sobre fondo oscuro). */
+export const LEVEL_RAMP = ['#b5a3ff', '#9674ff', '#7c46f2', '#632dc9']
 
 export const levelColor = (i: number, total: number) => LEVEL_RAMP[Math.round((i * (LEVEL_RAMP.length - 1)) / Math.max(1, total - 1))]
 

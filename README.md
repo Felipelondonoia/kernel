@@ -120,3 +120,4 @@ Guía paso a paso para hosting compartido (Hostinger, subdominio con SSH): `docs
 - `docs/21_DESPLIEGUE_HOSTINGER.md`: publicación en un subdominio de Hostinger (SSH, `.env`, frontend compilado, tarea programada y actualizaciones).
 - `docs/20_MODULO_IA.md`: motor de IA: funciones, anonimización (Ley 1581), configuración de la llave, plantillas, presupuesto, costos y bitácora.
 - `docs/22_MODULO_RECURSOS.md`: recursos: biblioteca, banco de preguntas, visibilidad, calificaciones, curaduría, uso en Evaluar y Planear y vista del estudiante.
+- `docs/23_IDENTIDAD_VISUAL.md`: logo, colores, tipografía y uso de la marca Kernel Aula en la interfaz.

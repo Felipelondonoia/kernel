@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { BadgeCheck, Ban, GraduationCap, Loader2, SearchX } from 'lucide-react'
+import { BadgeCheck, Ban, Loader2, SearchX } from 'lucide-react'
+import { BrandLogo } from '@/components/common/brand'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -17,9 +18,9 @@ export function VerifyPage() {
   const v = query.data
 
   return (
-    <div className="bg-muted/40 flex min-h-svh items-start justify-center p-4 sm:items-center">
+    <div className="bg-background flex min-h-svh items-start justify-center p-4 sm:items-center">
       <div className="w-full max-w-lg space-y-4">
-        <div className="flex items-center gap-2 text-lg font-semibold"><GraduationCap className="text-primary" /> Kernel Aula · Verificación de documentos</div>
+        <div className="flex flex-wrap items-center gap-3"><BrandLogo className="w-[170px]" /><span className="text-muted-foreground border-l pl-3 text-sm">Verificación de documentos</span></div>
         <Card>
           <CardHeader>
             <CardTitle>Verificar un documento</CardTitle>

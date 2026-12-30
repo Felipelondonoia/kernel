@@ -5,6 +5,10 @@ import { AppProviders } from '@/app/providers'
 import { createQueryClient } from '@/app/query-client'
 import { router } from '@/app/router'
 import { applyTheme, getInitialTheme } from '@/components/layout/theme'
+import '@fontsource/outfit/400.css'
+import '@fontsource/outfit/500.css'
+import '@fontsource/outfit/600.css'
+import '@fontsource/outfit/700.css'
 import './index.css'
 
 applyTheme(getInitialTheme())

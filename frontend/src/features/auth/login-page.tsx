@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { GraduationCap, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import { BrandLogo, BrandMark } from '@/components/common/brand'
 import { ApiError } from '@/lib/api'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { FormField } from '@/components/common/form-field'
 import { useAuth } from './use-auth'
@@ -34,16 +34,27 @@ export function LoginPage() {
   }
 
   return (
-    <div className="bg-muted/40 flex min-h-dvh items-center justify-center p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader className="items-center text-center">
-          <div className="bg-primary text-primary-foreground mx-auto mb-2 flex size-12 items-center justify-center rounded-xl">
-            <GraduationCap className="size-7" aria-hidden />
+    <div className="bg-background grid min-h-dvh lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <section aria-label="Kernel Aula" className="relative hidden overflow-hidden bg-[var(--brand-night)] p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <BrandLogo variant="horizontal" onDark className="w-[330px]" />
+        <div className="flex items-center gap-10">
+          <div className="max-w-sm space-y-4">
+            <h1 className="text-4xl leading-tight font-semibold">Todo el colegio gira en un solo núcleo</h1>
+            <p className="text-lg text-white/80">Horarios, clases, notas y familias conectados.</p>
           </div>
-          <CardTitle className="text-xl">Kernel Aula</CardTitle>
-          <CardDescription>Sistema integral de gestión educativa · Ingrese con su cuenta institucional</CardDescription>
-        </CardHeader>
-        <CardContent>
+          <BrandMark symbols onDark size={260} className="ml-auto hidden xl:block" />
+        </div>
+        <p className="text-sm text-white/70">El núcleo del colegio</p>
+      </section>
+      <main className="flex items-center justify-center p-6">
+        <div className="w-full max-w-sm space-y-8">
+          <div className="space-y-3">
+            <BrandLogo className="w-[200px] lg:hidden" />
+            <div>
+              <h2 className="text-2xl font-semibold">Ingresar</h2>
+              <p className="text-muted-foreground mt-1 text-sm">Sistema integral de gestión educativa. Ingrese con su cuenta institucional.</p>
+            </div>
+          </div>
           <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
             {formError && (
               <div role="alert" className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-sm">
@@ -61,11 +72,11 @@ export function LoginPage() {
               Ingresar
             </Button>
           </form>
-          <p className="text-muted-foreground mt-6 text-center text-xs">
+          <p className="text-muted-foreground text-center text-xs">
             Sus datos personales se tratan conforme a la Ley 1581 de 2012 y la política de tratamiento de datos de la institución.
           </p>
-        </CardContent>
-      </Card>
+        </div>
+      </main>
     </div>
   )
 }

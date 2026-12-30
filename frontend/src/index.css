@@ -2,72 +2,86 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Tokens shadcn/ui. --primary puede sobrescribirse en tiempo de ejecución con el color institucional. */
+/*
+ * Paleta de la marca Kernel Aula (guía de logo v4):
+ *   Noche #120B3A (letras, fondo) · Violeta #7A2BFF (botones) · Magenta #E61FFF · Fucsia #FF1F7A
+ *   Naranja #FF7A00 · Amarillo #FFD60A · Cian #00B8FF · Verde #00D084
+ * Los estados (éxito, alerta, error) usan los tonos de la marca oscurecidos o aclarados lo necesario
+ * para que el texto cumpla contraste AA sobre el fondo. Las gráficas usan una paleta validada para daltonismo.
+ */
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.985 0.002 247);
-  --foreground: oklch(0.21 0.03 265);
+  --brand-night: #120b3a;
+  --brand-violet: #7a2bff;
+  --brand-magenta: #e61fff;
+  --brand-fuchsia: #ff1f7a;
+  --brand-orange: #ff7a00;
+  --brand-yellow: #ffd60a;
+  --brand-cyan: #00b8ff;
+  --brand-green: #00d084;
+  --background: oklch(0.975 0.008 295);
+  --foreground: oklch(0.197 0.086 281.9);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.03 265);
+  --card-foreground: oklch(0.197 0.086 281.9);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.03 265);
-  --primary: oklch(0.49 0.2 264);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.96 0.007 247);
-  --secondary-foreground: oklch(0.21 0.03 265);
-  --muted: oklch(0.96 0.007 247);
-  --muted-foreground: oklch(0.52 0.03 257);
-  --accent: oklch(0.95 0.012 255);
-  --accent-foreground: oklch(0.21 0.03 265);
-  --destructive: oklch(0.58 0.22 27);
-  --success: oklch(0.6 0.13 163);
-  --warning: oklch(0.75 0.15 70);
-  --border: oklch(0.92 0.01 255);
-  --input: oklch(0.92 0.01 255);
-  --ring: oklch(0.49 0.2 264);
-  --chart-1: oklch(0.55 0.2 264);
-  --chart-2: oklch(0.6 0.12 185);
-  --chart-3: oklch(0.7 0.15 70);
-  --chart-4: oklch(0.6 0.18 330);
-  --chart-5: oklch(0.65 0.15 145);
+  --popover-foreground: oklch(0.197 0.086 281.9);
+  --primary: oklch(0.542 0.277 290.6);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.953 0.016 295);
+  --secondary-foreground: oklch(0.197 0.086 281.9);
+  --muted: oklch(0.953 0.016 295);
+  --muted-foreground: oklch(0.48 0.05 288);
+  --accent: oklch(0.94 0.03 295);
+  --accent-foreground: oklch(0.197 0.086 281.9);
+  --destructive: oklch(0.56 0.22 8);
+  --success: oklch(0.53 0.13 158);
+  --warning: oklch(0.58 0.15 50);
+  --border: oklch(0.91 0.02 295);
+  --input: oklch(0.89 0.025 295);
+  --ring: oklch(0.542 0.277 290.6);
+  --chart-1: oklch(0.542 0.277 290.6);
+  --chart-2: oklch(0.6 0.15 158);
+  --chart-3: oklch(0.66 0.15 235);
+  --chart-4: oklch(0.66 0.18 50);
+  --chart-5: oklch(0.56 0.24 5);
   --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.21 0.03 265);
-  --sidebar-accent: oklch(0.96 0.012 255);
-  --sidebar-border: oklch(0.92 0.01 255);
+  --sidebar-foreground: oklch(0.197 0.086 281.9);
+  --sidebar-accent: oklch(0.945 0.035 295);
+  --sidebar-border: oklch(0.91 0.02 295);
   /* Celdas del horario general (luminosidad y croma; el tono depende del grupo o la asignatura) */
   --cell-l: 0.88;
   --cell-c: 0.075;
 }
 
 .dark {
-  --background: oklch(0.17 0.02 265);
-  --foreground: oklch(0.97 0.005 247);
-  --card: oklch(0.21 0.025 265);
-  --card-foreground: oklch(0.97 0.005 247);
-  --popover: oklch(0.21 0.025 265);
-  --popover-foreground: oklch(0.97 0.005 247);
-  --primary: oklch(0.66 0.17 264);
-  --primary-foreground: oklch(0.17 0.02 265);
-  --secondary: oklch(0.27 0.025 265);
-  --secondary-foreground: oklch(0.97 0.005 247);
-  --muted: oklch(0.27 0.025 265);
-  --muted-foreground: oklch(0.71 0.02 257);
-  --accent: oklch(0.29 0.03 265);
-  --accent-foreground: oklch(0.97 0.005 247);
-  --destructive: oklch(0.67 0.2 22);
-  --success: oklch(0.7 0.13 163);
-  --warning: oklch(0.8 0.14 75);
+  --background: oklch(0.165 0.07 283);
+  --foreground: oklch(0.97 0.01 295);
+  --card: oklch(0.215 0.08 284);
+  --card-foreground: oklch(0.97 0.01 295);
+  --popover: oklch(0.215 0.08 284);
+  --popover-foreground: oklch(0.97 0.01 295);
+  --primary: oklch(0.7 0.19 292);
+  --primary-foreground: oklch(0.197 0.086 281.9);
+  --secondary: oklch(0.27 0.08 285);
+  --secondary-foreground: oklch(0.97 0.01 295);
+  --muted: oklch(0.27 0.08 285);
+  --muted-foreground: oklch(0.74 0.04 290);
+  --accent: oklch(0.3 0.09 287);
+  --accent-foreground: oklch(0.97 0.01 295);
+  --destructive: oklch(0.7 0.2 8);
+  --success: oklch(0.77 0.16 158);
+  --warning: oklch(0.78 0.16 55);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.66 0.17 264);
-  --chart-1: oklch(0.66 0.17 264);
-  --chart-2: oklch(0.7 0.12 185);
-  --chart-3: oklch(0.78 0.14 70);
-  --chart-4: oklch(0.7 0.16 330);
-  --chart-5: oklch(0.72 0.14 145);
-  --sidebar: oklch(0.2 0.022 265);
-  --sidebar-foreground: oklch(0.97 0.005 247);
-  --sidebar-accent: oklch(0.27 0.025 265);
+  --ring: oklch(0.7 0.19 292);
+  --chart-1: oklch(0.66 0.19 292);
+  --chart-2: oklch(0.69 0.15 158);
+  --chart-3: oklch(0.69 0.14 235);
+  --chart-4: oklch(0.69 0.17 55);
+  --chart-5: oklch(0.64 0.21 8);
+  --sidebar: oklch(0.197 0.086 281.9);
+  --sidebar-foreground: oklch(0.97 0.01 295);
+  --sidebar-accent: oklch(0.28 0.1 287);
   --sidebar-border: oklch(1 0 0 / 10%);
   --cell-l: 0.42;
   --cell-c: 0.08;
@@ -107,7 +121,7 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-border: var(--sidebar-border);
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 @layer base {

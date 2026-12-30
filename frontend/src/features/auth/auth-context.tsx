@@ -33,12 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   )
 
-  // Color institucional como color primario de la interfaz.
-  useEffect(() => {
-    const color = user?.institution?.primary_color
-    if (color) document.documentElement.style.setProperty('--primary', color)
-    else document.documentElement.style.removeProperty('--primary')
-  }, [user?.institution?.primary_color])
+  // La interfaz usa siempre los colores de la marca Kernel Aula; el color institucional se usa en los documentos que se emiten.
 
   const permissionSet = useMemo(() => new Set(user?.permissions ?? []), [user])
   const can = useCallback((p: string) => permissionSet.has(p), [permissionSet])

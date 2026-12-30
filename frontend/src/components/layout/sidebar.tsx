@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router'
-import { GraduationCap } from 'lucide-react'
+import { BrandLogo, BrandMark } from '@/components/common/brand'
 import { useAuth } from '@/features/auth/use-auth'
 import { useVisibleNav } from '@/app/use-visible-nav'
 import { useCounters } from '@/features/communication/api'
@@ -15,16 +15,9 @@ export function SidebarNav({ collapsed = false, onNavigate }: { collapsed?: bool
   return (
     <div className="flex h-full flex-col">
       <div className={cn('flex h-14 items-center gap-2 border-b px-4', collapsed && 'justify-center px-0')}>
-        <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
-          <GraduationCap className="size-5" aria-hidden />
-        </div>
-        {!collapsed && (
-          <div className="min-w-0">
-            <p className="text-sm leading-tight font-semibold">Kernel Aula</p>
-            <p className="text-muted-foreground truncate text-xs">{user?.institution?.name ?? 'Administración del sistema'}</p>
-          </div>
-        )}
+        {collapsed ? <BrandMark size={32} /> : <BrandLogo className="w-[170px]" />}
       </div>
+      {!collapsed && <p className="text-muted-foreground truncate border-b px-4 py-2 text-xs" title={user?.institution?.name}>{user?.institution?.name ?? 'Administración del sistema'}</p>}
       <nav aria-label="Menú principal" className="flex-1 space-y-4 overflow-y-auto p-2">
         {sections.map((section) => (
           <div key={section}>
